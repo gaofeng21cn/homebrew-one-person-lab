@@ -144,11 +144,14 @@ export async function resolveTransportArchive(metadata, fetchImpl = fetch) {
 }
 
 export function renderFormula(metadata) {
+  // Homebrew infers the release version from a prebuilt URL, but not from a source commit SHA.
+  const versionStanza = metadata.archiveUrl === prebuiltFrameworkReleaseArchiveUrl(metadata.version)
+    ? ''
+    : `\n  version "${metadata.version}"`;
   return `class Opl < Formula
   desc "Headless OPL Framework and CLI"
   homepage "https://github.com/gaofeng21cn/one-person-lab"
-  url "${metadata.archiveUrl}"
-  version "${metadata.version}"
+  url "${metadata.archiveUrl}"${versionStanza}
   sha256 "${metadata.transportSha256}"
   license "Apache-2.0"
 
