@@ -198,6 +198,9 @@ assert.doesNotMatch(renderedFormula, /system .*"opl", "install"/);
     transportSha256: prebuiltSha,
     transportKind: 'prebuilt_framework_release_archive',
   });
+  const renderedPrebuilt = renderFormula({ ...formulaMetadata, ...resolvedPrebuilt });
+  assert.ok(renderedPrebuilt.includes(`url "${prebuiltUrl}"`));
+  assert.doesNotMatch(renderedPrebuilt, /^  version /m);
 
   await assert.rejects(
     () =>
