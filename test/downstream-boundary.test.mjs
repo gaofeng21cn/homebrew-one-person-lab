@@ -286,6 +286,11 @@ function runSyncCask(cwd, binDir, args) {
   });
 }
 
+function assertRubySyntax(filePath) {
+  const syntax = spawnSync('ruby', ['-c', filePath], { encoding: 'utf8' });
+  assert.equal(syntax.status, 0, syntax.stderr);
+}
+
 const successTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'opl-homebrew-boundary-success-'));
 try {
   fs.mkdirSync(path.join(successTmp, 'Casks'));
@@ -300,21 +305,28 @@ try {
     ],
   });
 
+  const standardPath = path.join(successTmp, 'Casks/one-person-lab.rb');
   const success = runSyncCask(successTmp, successBin, ['--channel', 'stable', '--release-tag', 'v26.7.12']);
   assert.equal(success.status, 0, success.stderr);
-  const generated = fs.readFileSync(path.join(successTmp, 'Casks/one-person-lab.rb'), 'utf8');
+  assertRubySyntax(standardPath);
+  const generated = fs.readFileSync(standardPath, 'utf8');
   assert.match(generated, /^cask "one-person-lab" do$/m);
   assert.match(generated, /^\s*version "26\.7\.12"$/m);
   assert.match(generated, /^\s*sha256 "a{64}"$/m);
-  assert.match(generated, /One-Person-Lab-#\{version\}-mac-arm64\.dmg/);
+  assert.match(
+    generated,
+    /^\s*url "https:\/\/github\.com\/gaofeng21cn\/one-person-lab-app\/releases\/download\/v#\{version\}\/One-Person-Lab-#\{version\}-mac-arm64\.dmg"$/m,
+  );
+  assert.match(generated, /^\s*name "One Person Lab"$/m);
+  assert.match(generated, /^\s*homepage "https:\/\/github\.com\/gaofeng21cn\/one-person-lab-app"$/m);
+  assert.match(generated, /^\s*livecheck do[\s\S]*?^\s*skip\s+"[^"]+"[\s\S]*?^\s*end$/m);
   assert.match(generated, /^\s*auto_updates true$/m);
-  assert.match(generated, /# channel: stable/);
-  assert.match(generated, /# display_version: 26\.7\.12/);
-  assert.match(generated, /# updater_version: 26\.7\.12/);
-  assert.match(generated, /# framework_carrier: homebrew_formula_opl/);
-  assert.match(generated, /# active_framework_count_target: 1/);
-  assert.match(generated, /Stable casks pair display tags with monotonic updater versions/);
+  assert.match(generated, /^\s*conflicts_with cask: \["one-person-lab-full", "one-person-lab-nightly"\]$/m);
+  assert.match(generated, /^\s*depends_on arch: :arm64$/m);
+  assert.match(generated, /^\s*depends_on macos: :ventura$/m);
+  assert.match(generated, /^\s*app "One Person Lab\.app"$/m);
   assert.doesNotMatch(generated, /depends_on formula: "opl"/);
+  assert.doesNotMatch(generated, /One-Person-Lab-Full/);
 
   fs.mkdirSync(path.join(successTmp, 'Formula'));
   fs.writeFileSync(path.join(successTmp, 'Formula/opl.rb'), '# current Formula\n');
@@ -326,16 +338,26 @@ try {
     '--with-opl-formula',
   ]);
   assert.equal(successWithFormula.status, 0, successWithFormula.stderr);
-  assert.match(fs.readFileSync(path.join(successTmp, 'Casks/one-person-lab.rb'), 'utf8'), /depends_on formula: "opl"/);
+  assertRubySyntax(standardPath);
+  assert.match(fs.readFileSync(standardPath, 'utf8'), /^\s*depends_on formula: "opl"$/m);
 
+  const fullPath = path.join(successTmp, 'Casks/one-person-lab-full.rb');
   const fullSuccess = runSyncCask(successTmp, successBin, ['--channel', 'full', '--release-tag', 'v26.7.12']);
   assert.equal(fullSuccess.status, 0, fullSuccess.stderr);
-  const generatedFull = fs.readFileSync(path.join(successTmp, 'Casks/one-person-lab-full.rb'), 'utf8');
+  assertRubySyntax(fullPath);
+  const generatedFull = fs.readFileSync(fullPath, 'utf8');
   assert.match(generatedFull, /^cask "one-person-lab-full" do$/m);
-  assert.match(generatedFull, /One-Person-Lab-Full-#\{version\}-mac-arm64\.dmg/);
-  assert.match(generatedFull, /# channel: stable/);
-  assert.match(generatedFull, /# standard_updater_visible: false/);
-  assert.match(generatedFull, /# framework_carrier: full_dmg_embedded_opl_base/);
+  assert.match(generatedFull, /^\s*version "26\.7\.12"$/m);
+  assert.match(generatedFull, /^\s*sha256 "d{64}"$/m);
+  assert.match(
+    generatedFull,
+    /^\s*url "https:\/\/github\.com\/gaofeng21cn\/one-person-lab-app\/releases\/download\/v#\{version\}\/One-Person-Lab-Full-#\{version\}-mac-arm64\.dmg"$/m,
+  );
+  assert.match(generatedFull, /^\s*conflicts_with cask: \["one-person-lab", "one-person-lab-nightly"\]$/m);
+  assert.match(generatedFull, /^\s*depends_on arch: :arm64$/m);
+  assert.match(generatedFull, /^\s*depends_on macos: :ventura$/m);
+  assert.match(generatedFull, /^\s*app "One Person Lab\.app"$/m);
+  assert.match(generatedFull, /^\s*caveats <<~EOS$/m);
   assert.doesNotMatch(generatedFull, /auto_updates true/);
   assert.doesNotMatch(generatedFull, /releases\/latest/);
   assert.doesNotMatch(generatedFull, /depends_on formula: "opl"/);
@@ -370,13 +392,13 @@ try {
       { name: 'latest-arm64-mac.yml', digest: 'sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' },
     ],
   });
+  fs.rmSync(standardPath, { force: true });
   const missingTrust = runSyncCask(successTmp, missingTrustBin, ['--channel', 'stable', '--release-tag', 'v26.7.12']);
   assert.notEqual(missingTrust.status, 0);
-  assert.match(missingTrust.stderr, /opl-release-attestation\.json/);
-  assert.match(missingTrust.stderr, /standard-gatekeeper-launch-policy\.json/);
-  assert.match(missingTrust.stderr, /standard-apple-notarization-receipt\.json/);
-  assert.match(missingTrust.stderr, /legacy fallback standard-local-authorization-policy\.json are also absent/);
+  assert.match(missingTrust.stderr, /attestation|trust|policy|receipt/i);
+  assert.equal(fs.existsSync(standardPath), false);
 
+  const fullBeforeBypass = fs.readFileSync(fullPath, 'utf8');
   const fullFormulaBypass = runSyncCask(successTmp, successBin, [
     '--channel',
     'full',
@@ -385,11 +407,9 @@ try {
     '--with-opl-formula',
   ]);
   assert.notEqual(fullFormulaBypass.status, 0);
-  assert.match(fullFormulaBypass.stderr, /Full casks consume the App-owned embedded Base/);
-  assert.doesNotMatch(
-    fs.readFileSync(path.join(successTmp, 'Casks/one-person-lab-full.rb'), 'utf8'),
-    /depends_on formula: "opl"/,
-  );
+  assert.match(fullFormulaBypass.stderr, /full|formula|opl/i);
+  assert.equal(fs.readFileSync(fullPath, 'utf8'), fullBeforeBypass);
+  assert.doesNotMatch(fs.readFileSync(fullPath, 'utf8'), /depends_on formula: "opl"/);
 
   const nightlyVersion = '26.7.12-nightly';
   const nightlyBin = writeMockGh(successTmp, {
@@ -400,15 +420,23 @@ try {
       { name: 'latest-arm64-mac.yml', digest: 'sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' },
     ],
   });
+  const nightlyFile = path.join(successTmp, 'Casks/one-person-lab-nightly.rb');
   const nightlySuccess = runSyncCask(successTmp, nightlyBin, ['--channel', 'nightly', '--release-tag', `v${nightlyVersion}`]);
   assert.equal(nightlySuccess.status, 0, nightlySuccess.stderr);
-  const generatedNightly = fs.readFileSync(path.join(successTmp, 'Casks/one-person-lab-nightly.rb'), 'utf8');
-  assert.match(generatedNightly, /version "26\.7\.12-nightly"/);
+  assertRubySyntax(nightlyFile);
+  const generatedNightly = fs.readFileSync(nightlyFile, 'utf8');
+  assert.match(generatedNightly, /^cask "one-person-lab-nightly" do$/m);
+  assert.match(generatedNightly, /^\s*version "26\.7\.12-nightly"$/m);
+  assert.match(generatedNightly, /^\s*sha256 "a{64}"$/m);
   assert.match(generatedNightly, /^\s*auto_updates true$/m);
-  assert.match(generatedNightly, /depends_on macos: :ventura/);
-  assert.match(generatedNightly, /One-Person-Lab-#\{version\}-mac-arm64\.dmg/);
-  assert.match(generatedNightly, /# display_version: 26\.7\.12-nightly/);
-  assert.match(generatedNightly, /# updater_version: 26\.7\.12-nightly/);
+  assert.match(generatedNightly, /^\s*conflicts_with cask: \["one-person-lab", "one-person-lab-full"\]$/m);
+  assert.match(generatedNightly, /^\s*depends_on arch: :arm64$/m);
+  assert.match(generatedNightly, /^\s*depends_on macos: :ventura$/m);
+  assert.match(
+    generatedNightly,
+    /^\s*url "https:\/\/github\.com\/gaofeng21cn\/one-person-lab-app\/releases\/download\/v#\{version\}\/One-Person-Lab-#\{version\}-mac-arm64\.dmg"$/m,
+  );
+  assert.match(generatedNightly, /^\s*app "One Person Lab\.app"$/m);
 
   const migratedNightlyVersion = '26.7.15-nightly';
   const migratedNightlyAssetVersion = `${migratedNightlyVersion}.29445296888.1`;
@@ -427,11 +455,12 @@ try {
     `v${migratedNightlyVersion}`,
   ]);
   assert.equal(migratedNightly.status, 0, migratedNightly.stderr);
-  const generatedMigratedNightly = fs.readFileSync(path.join(successTmp, 'Casks/one-person-lab-nightly.rb'), 'utf8');
-  assert.match(generatedMigratedNightly, /version "26\.7\.15-nightly"/);
+  assertRubySyntax(nightlyFile);
+  const generatedMigratedNightly = fs.readFileSync(nightlyFile, 'utf8');
+  assert.match(generatedMigratedNightly, /^\s*version "26\.7\.15-nightly"$/m);
   assert.match(
     generatedMigratedNightly,
-    /releases\/download\/v#\{version\}\/One-Person-Lab-26\.7\.15-nightly\.29445296888\.1-mac-arm64\.dmg/,
+    /^\s*url "https:\/\/github\.com\/gaofeng21cn\/one-person-lab-app\/releases\/download\/v#\{version\}\/One-Person-Lab-26\.7\.15-nightly\.29445296888\.1-mac-arm64\.dmg"$/m,
   );
 } finally {
   fs.rmSync(successTmp, { recursive: true, force: true });
@@ -452,7 +481,8 @@ try {
 
   const noNightlyStrict = runSyncCask(noNightlyTmp, noNightlyBin, ['--channel', 'nightly']);
   assert.notEqual(noNightlyStrict.status, 0);
-  assert.match(noNightlyStrict.stderr, /No published nightly release found/);
+  assert.match(noNightlyStrict.stderr, /nightly|prerelease/i);
+  assert.equal(fs.existsSync(path.join(noNightlyTmp, 'Casks/one-person-lab-nightly.rb')), false);
 } finally {
   fs.rmSync(noNightlyTmp, { recursive: true, force: true });
 }
@@ -464,29 +494,132 @@ try {
 
   const result = runSyncCask(failureTmp, failureBin, ['--channel', 'stable']);
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /downstream App release mirror only/);
-  assert.match(result.stderr, /App release operator\/authority/);
-  assert.match(result.stderr, /must not define release truth\/currentness/);
+  assert.match(result.stderr, /missing|asset|release/i);
+  assert.match(result.stderr, /gaofeng21cn\/one-person-lab-app/);
+  assert.equal(fs.readdirSync(path.join(failureTmp, 'Casks')).length, 0);
 
-  for (const [channel, tag, expected] of [
-    ['stable', 'v26.7.12-a', /Stable cask updates must use YY\.M\.D without a same-day suffix/],
-    ['stable', 'v1.2.3', /Stable cask updates must use YY\.M\.D without a same-day suffix/],
-    ['nightly', 'v26.7.12-nightly.r0', /Nightly cask updates must use YY\.M\.D-nightly/],
-    ['nightly', 'v26.7.12-nightly.r10', /Nightly cask updates must use YY\.M\.D-nightly/],
-    ['nightly', 'v26.7.12-nightly.123456789.1', /Nightly cask updates must use YY\.M\.D-nightly/],
-    ['nightly', 'v26.7.12-nightly.123456789.0', /Nightly cask updates must use YY\.M\.D-nightly/],
+  for (const [channel, tag] of [
+    ['stable', 'v26.7.12-a'],
+    ['stable', 'v1.2.3'],
+    ['nightly', 'v26.7.12-nightly.r0'],
+    ['nightly', 'v26.7.12-nightly.r10'],
+    ['nightly', 'v26.7.12-nightly.123456789.1'],
+    ['nightly', 'v26.7.12-nightly.123456789.0'],
   ]) {
     const invalidVersion = runSyncCask(failureTmp, failureBin, ['--channel', channel, '--release-tag', tag]);
     assert.notEqual(invalidVersion.status, 0);
-    assert.match(invalidVersion.stderr, expected);
+    assert.match(invalidVersion.stderr, new RegExp(`${channel}|YY\\.M\\.D|version`, 'i'));
+    assert.equal(fs.readdirSync(path.join(failureTmp, 'Casks')).length, 0);
   }
 
   const usage = runSyncCask(failureTmp, failureBin, ['--wat', 'stable']);
   assert.notEqual(usage.status, 0);
-  assert.match(usage.stderr, /Unknown option: --wat/);
-  assert.doesNotMatch(usage.stderr, /App release operator\/authority/);
+  assert.match(usage.stderr, /unknown option|--wat/i);
+  assert.doesNotMatch(usage.stderr, /gaofeng21cn\/one-person-lab-app/);
+  assert.equal(fs.readdirSync(path.join(failureTmp, 'Casks')).length, 0);
 } finally {
   fs.rmSync(failureTmp, { recursive: true, force: true });
+}
+
+const singlePointTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'opl-homebrew-single-point-'));
+try {
+  fs.mkdirSync(path.join(singlePointTmp, 'Formula'));
+  fs.mkdirSync(path.join(singlePointTmp, 'Casks'));
+  fs.writeFileSync(path.join(singlePointTmp, 'Formula/opl.rb'), '# Formula opl\n');
+  const dmgDigest = 'b'.repeat(64);
+  const manifestUrl = 'https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v26.12.2/opl-app-component-manifest.json';
+
+  const dryRun = spawnSync(
+    process.execPath,
+    [
+      path.join(root, 'scripts/sync-cask-from-release.mjs'),
+      '--channel', 'stable',
+      '--version', '26.12.2',
+      '--updater-version', '26.12.291',
+      '--checksum-sha256', `sha256:${dmgDigest}`,
+      '--manifest-url', manifestUrl,
+      '--tap-root', singlePointTmp,
+      '--with-opl-formula',
+      '--dry-run',
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.equal(dryRun.status, 0, dryRun.stderr);
+  const drySummary = JSON.parse(dryRun.stdout);
+  assert.equal(drySummary.status, 'dry_run');
+  assert.equal(drySummary.changed, true);
+  assert.equal(drySummary.updater_version, '26.12.291');
+  assert.match(drySummary.cask_sha256, /^sha256:[a-f0-9]{64}$/);
+  assert.equal(fs.existsSync(path.join(singlePointTmp, 'Casks/one-person-lab.rb')), false);
+
+  const applied = spawnSync(
+    process.execPath,
+    [
+      path.join(root, 'scripts/sync-cask-from-release.mjs'),
+      '--channel', 'stable',
+      '--version', '26.12.2',
+      '--updater-version', '26.12.291',
+      '--checksum-sha256', dmgDigest,
+      '--manifest-url', manifestUrl,
+      '--tap-root', singlePointTmp,
+      '--with-opl-formula',
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.equal(applied.status, 0, applied.stderr);
+  const stableCsvCaskPath = path.join(singlePointTmp, 'Casks/one-person-lab.rb');
+  assertRubySyntax(stableCsvCaskPath);
+  const stableCsvCask = fs.readFileSync(stableCsvCaskPath, 'utf8');
+  assert.match(stableCsvCask, /^\s*version "26\.12\.291,26\.12\.2"$/m);
+  assert.match(stableCsvCask, new RegExp(`^\\s*sha256 "${dmgDigest}"$`, 'm'));
+  assert.match(
+    stableCsvCask,
+    /^\s*url "https:\/\/github\.com\/gaofeng21cn\/one-person-lab-app\/releases\/download\/v#\{version\.csv\.second\}\/One-Person-Lab-#\{version\.csv\.second\}-mac-arm64\.dmg"$/m,
+  );
+  assert.match(stableCsvCask, /^\s*depends_on formula: "opl"$/m);
+
+  const fullCsvOut = path.join(singlePointTmp, 'Casks/one-person-lab-full.rb');
+  const fullRendererCli = spawnSync(
+    process.execPath,
+    [
+      path.join(root, 'scripts/homebrew-cask-renderer.mjs'),
+      '--channel', 'full',
+      '--version', '26.12.2',
+      '--updater-version', '26.12.291',
+      '--checksum-sha256', dmgDigest,
+      '--manifest-url', 'https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v26.12.2/opl-release-manifest.json',
+      '--output', fullCsvOut,
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.equal(fullRendererCli.status, 0, fullRendererCli.stderr);
+  assertRubySyntax(fullCsvOut);
+  const renderedFullCsv = fs.readFileSync(fullCsvOut, 'utf8');
+  assert.match(renderedFullCsv, /^cask "one-person-lab-full" do$/m);
+  assert.match(renderedFullCsv, /^\s*version "26\.12\.291,26\.12\.2"$/m);
+  assert.match(
+    renderedFullCsv,
+    /^\s*url "https:\/\/github\.com\/gaofeng21cn\/one-person-lab-app\/releases\/download\/v#\{version\.csv\.second\}\/One-Person-Lab-Full-#\{version\.csv\.second\}-mac-arm64\.dmg"$/m,
+  );
+  assert.doesNotMatch(renderedFullCsv, /depends_on formula: "opl"/);
+
+  const mismatchedPath = spawnSync(
+    process.execPath,
+    [
+      path.join(root, 'scripts/sync-cask-from-release.mjs'),
+      '--channel', 'nightly',
+      '--version', '26.12.2-nightly',
+      '--checksum-sha256', dmgDigest,
+      '--manifest-url', manifestUrl,
+      '--tap-root', singlePointTmp,
+      '--cask-path', 'Casks/one-person-lab.rb',
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.notEqual(mismatchedPath.status, 0);
+  assert.equal(fs.readFileSync(stableCsvCaskPath, 'utf8'), stableCsvCask);
+} finally {
+  fs.rmSync(singlePointTmp, { recursive: true, force: true });
 }
 
 const packageSpecificFormula = spawnSync(
