@@ -56,6 +56,27 @@ export const TARGETS = {
     app: 'OPL Fleet Agent.app',
     uninstall: '',
   },
+  'opl-gemini-companion': {
+    token: 'opl-gemini-companion',
+    label: 'Gemini Companion',
+    releaseRepo: 'gaofeng21cn/opl-gemini-companion',
+    dmgName: 'OPL-Gemini-Companion.dmg',
+    checksumName: 'OPL-Gemini-Companion.dmg.sha256',
+    defaultCaskPath: path.join('Casks', 'opl-gemini-companion.rb'),
+    tempPrefix: 'opl-gemini-companion-cask.',
+    name: 'Gemini Companion',
+    desc: 'Menu bar bridge for Gemini desktop control and local coding CLIs',
+    homepage: 'https://github.com/gaofeng21cn/opl-gemini-companion',
+    hasLivecheck: true,
+    autoUpdates: true,
+    macos: ':ventura',
+    boundaryComments: [
+      '  # release_truth_authority: opl-gemini-companion_release',
+      '  # downstream_mirror_only: true',
+    ],
+    app: 'Gemini Companion.app',
+    uninstall: '',
+  },
 };
 
 function escapeRegExp(value) {
