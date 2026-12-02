@@ -1,6 +1,6 @@
 cask "opl-codex-models" do
-  version "0.4.9"
-  sha256 "fd5833b1d020566bdaa1f2ae8752544eb4c411feaf30a7220751e71444ff9715"
+  version "0.4.10"
+  sha256 "a87686d193e983da5d25f351989dd0c41214c3fc0278ae0d4fc674300d472a68"
 
   url "https://github.com/gaofeng21cn/opl-codex-models/releases/download/v#{version}/Codex-Models.dmg"
   name "Codex Models"
