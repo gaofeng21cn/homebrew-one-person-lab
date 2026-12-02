@@ -36,6 +36,11 @@ assert.deepEqual(
     caskPath: '/tmp/custom.rb',
   },
 );
+assert.deepEqual(parseArgs(['--target', 'opl-gemini-companion']), {
+  target: 'opl-gemini-companion',
+  releaseTag: '',
+  caskPath: path.join('Casks', 'opl-gemini-companion.rb'),
+});
 assert.throws(() => parseArgs([]), /--target is required/);
 assert.throws(() => parseArgs(['--target', 'unknown']), /Unknown target/);
 assert.throws(() => parseArgs(['--target', 'opl-codex-models', '--wat', '1']), /Unknown option/);
@@ -66,6 +71,20 @@ const targetCases = [
       assert.match(content, /desc "Local menu bar monitor for Codex token throughput"/);
       assert.match(content, /app "OPL Fleet Agent\.app"/);
       assert.doesNotMatch(content, /Codex TPS|codex-tps|depends_on formula:/);
+    },
+  },
+  {
+    target: 'opl-gemini-companion',
+    sampleVersion: '0.2.0',
+    sampleChecksum: 'c34dc7d8163338a529178d22138a870f87b9aafd1c5e599c3c4b94b4db42f629',
+    wrongDmgName: 'Other.dmg',
+    assertCask(content) {
+      assert.match(content, /depends_on macos: :ventura/);
+      assert.match(content, /auto_updates true/);
+      assert.match(content, /strategy :github_latest/);
+      assert.match(content, /desc "Menu bar bridge for Gemini desktop control and local coding CLIs"/);
+      assert.match(content, /app "Gemini Companion\.app"/);
+      assert.doesNotMatch(content, /depends_on formula:|uninstall launchctl:/);
     },
   },
 ];
