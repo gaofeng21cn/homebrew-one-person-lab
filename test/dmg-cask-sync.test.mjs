@@ -57,7 +57,7 @@ const targetCases = [
       assert.match(content, /depends_on macos: :sonoma/);
       assert.match(content, /auto_updates true/);
       assert.match(content, /strategy :github_latest/);
-      assert.match(content, /app "CodexModelManager\.app"/);
+      assert.match(content, /app "OPL Gateway Companion\.app"/);
       assert.match(content, /uninstall launchctl: "com\.onepersonlab\.codex-model-manager\.sync"/);
       assert.doesNotMatch(content, /depends_on formula:/);
     },
@@ -171,15 +171,15 @@ try {
   fs.mkdirSync(binDir, { recursive: true });
   const dmgBytes = Buffer.from('cli-e2e-dmg-fixture');
   const dmgHash = digest(dmgBytes);
-  const checksumBytes = Buffer.from(`${dmgHash}  Codex-Models.dmg\n`);
+  const checksumBytes = Buffer.from(`${dmgHash}  OPL-Gateway-Companion.dmg\n`);
   const checksumHash = digest(checksumBytes);
   const releaseJson = JSON.stringify({
     tagName: 'v0.9.1',
     isDraft: false,
     isPrerelease: false,
     assets: [
-      { name: 'Codex-Models.dmg', digest: `sha256:${dmgHash}` },
-      { name: 'Codex-Models.dmg.sha256', digest: `sha256:${checksumHash}` },
+      { name: 'OPL-Gateway-Companion.dmg', digest: `sha256:${dmgHash}` },
+      { name: 'OPL-Gateway-Companion.dmg.sha256', digest: `sha256:${checksumHash}` },
     ],
   });
   const ghPath = path.join(binDir, 'gh');
@@ -199,8 +199,8 @@ if [ "$1" = "release" ] && [ "$2" = "download" ]; then
     fi
     shift
   done
-  printf '%s' '${dmgBytes.toString('utf8')}' > "$dest/Codex-Models.dmg"
-  printf '%s' '${checksumBytes.toString('utf8')}' > "$dest/Codex-Models.dmg.sha256"
+  printf '%s' '${dmgBytes.toString('utf8')}' > "$dest/OPL-Gateway-Companion.dmg"
+  printf '%s' '${checksumBytes.toString('utf8')}' > "$dest/OPL-Gateway-Companion.dmg.sha256"
   exit 0
 fi
 exit 99

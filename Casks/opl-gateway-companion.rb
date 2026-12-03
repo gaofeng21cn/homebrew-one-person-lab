@@ -1,8 +1,8 @@
 cask "opl-gateway-companion" do
-  version "0.5.0"
-  sha256 "feb2d460578264914eb269fd8b9af01401b1b02fb8141316a746a3d8b4acaf7c"
+  version "0.5.1"
+  sha256 "8c1e279c0ff921bbad25e9f1fbfe41e6431ecfb2f5e2fc09e368ed5853f39c4e"
 
-  url "https://github.com/gaofeng21cn/opl-gateway-companion/releases/download/v#{version}/Codex-Models.dmg"
+  url "https://github.com/gaofeng21cn/opl-gateway-companion/releases/download/v#{version}/OPL-Gateway-Companion.dmg"
   name "OPL Gateway Companion"
   desc "Manage API keys, model catalogs, and local AI agents"
   homepage "https://github.com/gaofeng21cn/opl-gateway-companion"
@@ -19,7 +19,7 @@ cask "opl-gateway-companion" do
   # downstream_mirror_only: true
   # user_model_data_preserved_on_uninstall: true
 
-  app "CodexModelManager.app"
+  app "OPL Gateway Companion.app"
 
   uninstall launchctl: "com.onepersonlab.codex-model-manager.sync"
 end

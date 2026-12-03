@@ -47,7 +47,7 @@ Independent utilities do not depend on the `opl` Formula:
 brew install --cask opl-fleet-agent
 open -a "OPL Fleet Agent"
 brew install --cask opl-gateway-companion
-open -a "CodexModelManager"
+open -a "OPL Gateway Companion"
 brew install --cask opl-gemini-companion
 open -a "Gemini Companion"
 ```
