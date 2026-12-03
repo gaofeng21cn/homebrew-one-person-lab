@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="assets/branding/homebrew-opl-logo.png" alt="One Person Lab Homebrew Tap logo" width="132" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/homebrew-opl-logo-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/homebrew-opl-logo.png" />
+    <img src="assets/branding/homebrew-opl-logo.png" alt="One Person Lab Homebrew Tap logo" width="132" />
+  </picture>
 </p>
 
 # One Person Lab Homebrew Tap
