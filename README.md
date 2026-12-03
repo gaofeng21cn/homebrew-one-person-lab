@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/branding/homebrew-opl-logo.png" alt="One Person Lab Homebrew Tap logo" width="132" />
+</p>
+
 # One Person Lab Homebrew Tap
 
 Install OPL Base, One Person Lab App, OPL Fleet Agent, OPL Gateway Companion, and Gemini Companion
