@@ -51,8 +51,8 @@ jobs:
             fi
             echo "::warning::Accepting the exact legacy Full cask as read-only migration input; any replacement must remove the Formula dependency."
           fi
-          if find Casks -type f ! -name 'one-person-lab.rb' ! -name 'one-person-lab-nightly.rb' ! -name 'one-person-lab-full.rb' ! -name 'opl-fleet-agent.rb' ! -name 'opl-codex-models.rb' ! -name 'opl-gemini-companion.rb' | grep .; then
-            echo "::error::This tap may publish only the stable, nightly, and Full App casks plus OPL Fleet Agent, Codex Models, and Gemini Companion."
+          if find Casks -type f ! -name 'one-person-lab.rb' ! -name 'one-person-lab-nightly.rb' ! -name 'one-person-lab-full.rb' ! -name 'opl-fleet-agent.rb' ! -name 'opl-gateway-companion.rb' ! -name 'opl-gemini-companion.rb' | grep .; then
+            echo "::error::This tap may publish only the stable, nightly, and Full App casks plus OPL Fleet Agent, OPL Gateway Companion, and Gemini Companion."
             exit 1
           fi
           published_casks=(Casks/one-person-lab.rb Casks/one-person-lab-full.rb)
@@ -71,10 +71,10 @@ jobs:
             echo "::error::OPL Fleet Agent must remain independent of Formula opl."
             exit 1
           fi
-          grep -q '# release_truth_authority: opl-codex-models_release' Casks/opl-codex-models.rb || { echo "::error::Codex Models release truth must remain in opl-codex-models."; exit 1; }
-          grep -q '# user_model_data_preserved_on_uninstall: true' Casks/opl-codex-models.rb || { echo "::error::Codex Models uninstall must preserve user model data."; exit 1; }
-          if grep -q 'depends_on formula:' Casks/opl-codex-models.rb; then
-            echo "::error::Codex Models must remain independent of Formula opl."
+          grep -q '# release_truth_authority: opl-gateway-companion_release' Casks/opl-gateway-companion.rb || { echo "::error::OPL Gateway Companion release truth must remain in opl-gateway-companion."; exit 1; }
+          grep -q '# user_model_data_preserved_on_uninstall: true' Casks/opl-gateway-companion.rb || { echo "::error::OPL Gateway Companion uninstall must preserve user model data."; exit 1; }
+          if grep -q 'depends_on formula:' Casks/opl-gateway-companion.rb; then
+            echo "::error::OPL Gateway Companion must remain independent of Formula opl."
             exit 1
           fi
           grep -q '# release_truth_authority: opl-gemini-companion_release' Casks/opl-gemini-companion.rb || { echo "::error::Gemini Companion release truth must remain in opl-gemini-companion."; exit 1; }
@@ -144,14 +144,14 @@ jobs:
           trap report_fleet_agent_release_failure ERR
           brew style --cask "$GITHUB_REPOSITORY/opl-fleet-agent"
           brew audit --cask --online "$GITHUB_REPOSITORY/opl-fleet-agent"
-          report_codex_models_release_failure() {
+          report_gateway_companion_release_failure() {
             status=$?
-            echo "::error::Codex Models Cask audit failed in a downstream mirror. Route the asset, digest, signing, or packaging output to gaofeng21cn/opl-codex-models."
+            echo "::error::OPL Gateway Companion Cask audit failed in a downstream mirror. Route the asset, digest, signing, or packaging output to gaofeng21cn/opl-gateway-companion."
             exit "$status"
           }
-          trap report_codex_models_release_failure ERR
-          brew style --cask "$GITHUB_REPOSITORY/opl-codex-models"
-          brew audit --cask --online "$GITHUB_REPOSITORY/opl-codex-models"
+          trap report_gateway_companion_release_failure ERR
+          brew style --cask "$GITHUB_REPOSITORY/opl-gateway-companion"
+          brew audit --cask --online "$GITHUB_REPOSITORY/opl-gateway-companion"
           report_gemini_companion_release_failure() {
             status=$?
             echo "::error::Gemini Companion Cask audit failed in a downstream mirror. Route the asset, digest, signing, or packaging output to gaofeng21cn/opl-gemini-companion."

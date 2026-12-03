@@ -1,3 +1,4 @@
 {
-  "opl-codex-model-manager": "opl-codex-models"
+  "opl-codex-model-manager": "opl-gateway-companion",
+  "opl-codex-models": "opl-gateway-companion"
 }

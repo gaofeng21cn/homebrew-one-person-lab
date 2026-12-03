@@ -6,10 +6,10 @@ on:
       target:
         description: Target DMG Cask to sync
         required: true
-        default: opl-codex-models
+        default: opl-gateway-companion
         type: choice
         options:
-          - opl-codex-models
+          - opl-gateway-companion
           - opl-fleet-agent
           - opl-gemini-companion
       release_tag:
@@ -33,7 +33,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        target: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.target || 'opl-codex-models') || '["opl-codex-models", "opl-fleet-agent", "opl-gemini-companion"]') }}
+        target: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.target || 'opl-gateway-companion') || '["opl-gateway-companion", "opl-fleet-agent", "opl-gemini-companion"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

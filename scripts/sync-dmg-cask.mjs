@@ -12,22 +12,22 @@ const releaseTagPattern = /^v(?<version>\d+\.\d+\.\d+)$/;
 const digestPattern = /^sha256:(?<hash>[a-f0-9]{64})$/i;
 
 export const TARGETS = {
-  'opl-codex-models': {
-    token: 'opl-codex-models',
-    label: 'Codex Models',
-    releaseRepo: 'gaofeng21cn/opl-codex-models',
+  'opl-gateway-companion': {
+    token: 'opl-gateway-companion',
+    label: 'OPL Gateway Companion',
+    releaseRepo: 'gaofeng21cn/opl-gateway-companion',
     dmgName: 'Codex-Models.dmg',
     checksumName: 'Codex-Models.dmg.sha256',
-    defaultCaskPath: path.join('Casks', 'opl-codex-models.rb'),
-    tempPrefix: 'opl-codex-models-cask.',
-    name: 'Codex Models',
-    desc: 'Manage Codex official and custom model catalogs',
-    homepage: 'https://github.com/gaofeng21cn/opl-codex-models',
+    defaultCaskPath: path.join('Casks', 'opl-gateway-companion.rb'),
+    tempPrefix: 'opl-gateway-companion-cask.',
+    name: 'OPL Gateway Companion',
+    desc: 'Manage API keys, model catalogs, and local AI agents',
+    homepage: 'https://github.com/gaofeng21cn/opl-gateway-companion',
     hasLivecheck: true,
     autoUpdates: true,
     macos: ':sonoma',
     boundaryComments: [
-      '  # release_truth_authority: opl-codex-models_release',
+      '  # release_truth_authority: opl-gateway-companion_release',
       '  # downstream_mirror_only: true',
       '  # user_model_data_preserved_on_uninstall: true',
     ],
