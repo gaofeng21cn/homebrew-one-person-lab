@@ -1,6 +1,6 @@
 cask "opl-fleet-agent" do
-  version "0.2.60"
-  sha256 "ab396162444d81e7e946a3da7a095e81ad63b16c5b4496e356930256e18af9ae"
+  version "0.2.61"
+  sha256 "80f5a47076066461ee954e7389f0ea0ccc20a9ccf470e0afa1ce45a8cfc75721"
 
   url "https://github.com/gaofeng21cn/opl-fleet-agent/releases/download/v#{version}/OPL-Fleet-Agent.dmg"
   name "OPL Fleet Agent"
