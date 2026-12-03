@@ -1,6 +1,6 @@
 cask "opl-gemini-companion" do
-  version "0.2.1"
-  sha256 "b9649f00cf0b68093251d71a0337a15530a01f912a88e13251c254897ffcdf8e"
+  version "0.2.2"
+  sha256 "7b88f92f3ea4622a9dc769cc360b1892e1f7ef2a78fdc0bc5909a9e4f10e39c0"
 
   url "https://github.com/gaofeng21cn/opl-gemini-companion/releases/download/v#{version}/OPL-Gemini-Companion.dmg"
   name "Gemini Companion"
