@@ -41,12 +41,12 @@ const caskFiles = fs.readdirSync(path.join(root, 'Casks'))
   .filter((name) => name.endsWith('.rb'))
   .sort();
 assert.deepEqual(
-  caskFiles.filter((name) => !['one-person-lab-nightly.rb', 'opl-fleet-agent.rb', 'opl-codex-models.rb', 'opl-gemini-companion.rb'].includes(name)),
+  caskFiles.filter((name) => !['one-person-lab-nightly.rb', 'opl-fleet-agent.rb', 'opl-gateway-companion.rb', 'opl-gemini-companion.rb'].includes(name)),
   ['one-person-lab-full.rb', 'one-person-lab.rb'],
-  'the tap may publish only the Stable, Full, optional Nightly, Fleet Agent, Codex Models, and Gemini Companion casks',
+  'the tap may publish only the Stable, Full, optional Nightly, Fleet Agent, OPL Gateway Companion, and Gemini Companion casks',
 );
 assert.ok(caskFiles.includes('opl-fleet-agent.rb'), 'the unified OPL Tap must publish OPL Fleet Agent');
-assert.ok(caskFiles.includes('opl-codex-models.rb'), 'the unified OPL Tap must publish Codex Models');
+assert.ok(caskFiles.includes('opl-gateway-companion.rb'), 'the unified OPL Tap must publish OPL Gateway Companion');
 assert.ok(caskFiles.includes('opl-gemini-companion.rb'), 'the unified OPL Tap must publish Gemini Companion');
 
 const standardCask = read('Casks/one-person-lab.rb');

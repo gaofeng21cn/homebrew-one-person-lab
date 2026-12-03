@@ -19,14 +19,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const digest = (content) => createHash('sha256').update(content).digest('hex');
 
 const renames = JSON.parse(fs.readFileSync(path.join(root, 'cask_renames.json'), 'utf8'));
-assert.equal(renames['opl-codex-model-manager'], 'opl-codex-models');
-assert.ok(fs.existsSync(path.join(root, 'Casks/opl-codex-models.rb')));
+assert.equal(renames['opl-codex-model-manager'], 'opl-gateway-companion');
+assert.equal(renames['opl-codex-models'], 'opl-gateway-companion');
+assert.ok(fs.existsSync(path.join(root, 'Casks/opl-gateway-companion.rb')));
+assert.ok(!fs.existsSync(path.join(root, 'Casks/opl-codex-models.rb')));
 assert.ok(!fs.existsSync(path.join(root, 'Casks/opl-codex-model-manager.rb')));
 
-assert.deepEqual(parseArgs(['--target', 'opl-codex-models']), {
-  target: 'opl-codex-models',
+assert.deepEqual(parseArgs(['--target', 'opl-gateway-companion']), {
+  target: 'opl-gateway-companion',
   releaseTag: '',
-  caskPath: path.join('Casks', 'opl-codex-models.rb'),
+  caskPath: path.join('Casks', 'opl-gateway-companion.rb'),
 });
 assert.deepEqual(
   parseArgs(['--target', 'opl-fleet-agent', '--release-tag', 'v0.2.40', '--cask-path', '/tmp/custom.rb']),
@@ -43,11 +45,11 @@ assert.deepEqual(parseArgs(['--target', 'opl-gemini-companion']), {
 });
 assert.throws(() => parseArgs([]), /--target is required/);
 assert.throws(() => parseArgs(['--target', 'unknown']), /Unknown target/);
-assert.throws(() => parseArgs(['--target', 'opl-codex-models', '--wat', '1']), /Unknown option/);
+assert.throws(() => parseArgs(['--target', 'opl-gateway-companion', '--wat', '1']), /Unknown option/);
 
 const targetCases = [
   {
-    target: 'opl-codex-models',
+    target: 'opl-gateway-companion',
     sampleVersion: '0.2.0',
     sampleChecksum: '9f0949228f4c9710bc9aab6e21f74deb6de9eea42f7f83238863e04f520c3926',
     wrongDmgName: 'Other.dmg',
@@ -206,7 +208,7 @@ exit 99
 
   const cliOk = spawnSync(
     process.execPath,
-    [path.join(root, 'scripts/sync-dmg-cask.mjs'), '--target', 'opl-codex-models', '--release-tag', 'v0.9.1'],
+    [path.join(root, 'scripts/sync-dmg-cask.mjs'), '--target', 'opl-gateway-companion', '--release-tag', 'v0.9.1'],
     {
       cwd: cliTmp,
       encoding: 'utf8',
@@ -215,8 +217,8 @@ exit 99
   );
   assert.equal(cliOk.status, 0, cliOk.stderr);
   assert.equal(
-    fs.readFileSync(path.join(cliTmp, 'Casks/opl-codex-models.rb'), 'utf8'),
-    renderCask({ target: 'opl-codex-models', version: '0.9.1', checksum: dmgHash }),
+    fs.readFileSync(path.join(cliTmp, 'Casks/opl-gateway-companion.rb'), 'utf8'),
+    renderCask({ target: 'opl-gateway-companion', version: '0.9.1', checksum: dmgHash }),
   );
 
   const cliBadArg = spawnSync(

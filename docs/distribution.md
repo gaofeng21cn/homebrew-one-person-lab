@@ -13,7 +13,7 @@ Framework OCI artifact provenance. Formula installation does not initialize a
 workspace or run Package lifecycle operations.
 
 Standard (`one-person-lab`), Nightly (`one-person-lab-nightly`), `opl-fleet-agent`,
-`opl-codex-models`, and `opl-gemini-companion` Casks declare `auto_updates true` for Sparkle 2 Ed25519
+`opl-gateway-companion`, and `opl-gemini-companion` Casks declare `auto_updates true` for Sparkle 2 Ed25519
 in-app updates. Standard and eligible Nightly App casks depend on Formula `opl`,
 whereas `one-person-lab-full` embeds the Base runtime inside the App bundle without
 depending on Formula `opl`. App first launch performs Framework reconciliation. Direct
@@ -22,9 +22,9 @@ exists, but only one compatible carrier may be active. Homebrew does not version
 or mutate Package payloads carried inside Full; installed Package lifecycle remains
 Framework-owned.
 
-Fleet Agent, Codex Models, and Gemini Companion are independent casks. Each owner publishes
+Fleet Agent, OPL Gateway Companion, and Gemini Companion are independent casks. Each owner publishes
 its signed, notarized DMG, checksum, version, and metadata; the Tap verifies
-those exact bytes. Codex Models's and Gemini Companion's release DMGs are universal. Neither cask
+those exact bytes. OPL Gateway Companion's and Gemini Companion's release DMGs are universal. Neither cask
 depends on Formula `opl`.
 
 The Tap does not publish Package-specific Formulae or Casks. Allowed product
@@ -40,7 +40,7 @@ casks, workflows, and boundary tests.
 | Full cask | App protected `append_full` publisher | Qualified Full DMG and embedded Base bytes |
 | Nightly cask | App protected `release-nightly-followups.yml` (`sync-from-app-releases.yml` manual-only recovery) | Eligible immutable App Nightly prerelease |
 | Fleet Agent cask | `sync-dmg-cask-release.yml` (`opl-fleet-agent`) | Exact Fleet Agent release |
-| Codex Models cask | `sync-dmg-cask-release.yml` (`opl-codex-models`) | Exact model-manager release |
+| OPL Gateway Companion cask | `sync-dmg-cask-release.yml` (`opl-gateway-companion`) | Exact OPL Gateway Companion release |
 | Gemini Companion cask | `sync-dmg-cask-release.yml` (`opl-gemini-companion`) | Exact Gemini Companion release |
 
 Tap workflows serialize writes with `opl-homebrew-tap-write`. Framework Formula
@@ -82,7 +82,7 @@ installed App, successful publication, or current remote cask.
 
 Formula version, source head, or archive checksum failures route to Framework.
 App tag, asset, digest, promotion, and notarization failures route to App.
-Fleet Agent, Codex Models, and Gemini Companion failures route to their respective release
+Fleet Agent, OPL Gateway Companion, and Gemini Companion failures route to their respective release
 owners. Preserve that ownership when diagnosing transport failures; do not add
 Tap-local readiness or release-currentness state.
 
