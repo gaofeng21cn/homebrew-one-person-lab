@@ -38,7 +38,7 @@ casks, workflows, and boundary tests.
 | Framework Formula | `sync-framework-artifact.yml` | Immutable Framework OCI artifact digest |
 | Standard cask | App protected Homebrew follower | Published Standard App artifact and exact Cask CAS |
 | Full cask | App protected `append_full` publisher | Qualified Full DMG and embedded Base bytes |
-| Nightly cask | App protected `release-nightly-followups.yml` (`sync-from-app-releases.yml` manual-only recovery) | Eligible immutable App Nightly prerelease |
+| Nightly cask | App protected `release-nightly-followups.yml` | Eligible immutable App Nightly prerelease |
 | Fleet Agent cask | `sync-dmg-cask-release.yml` (`opl-fleet-agent`) | Exact Fleet Agent release |
 | OPL Gateway Companion cask | `sync-dmg-cask-release.yml` (`opl-gateway-companion`) | Exact OPL Gateway Companion release |
 | Gemini Companion cask | `sync-dmg-cask-release.yml` (`opl-gemini-companion`) | Exact Gemini Companion release |
@@ -46,10 +46,9 @@ casks, workflows, and boundary tests.
 Tap workflows serialize writes with `opl-homebrew-tap-write`. Framework Formula
 and App Casks advance independently; neither requires the other to advance. Full is an
 App-owned additive publication; this repository validates and indexes it,
-without another Full publisher. Automated Nightly cask writes belong to the App
-protected `release-nightly-followups.yml` path (`sync-from-app-releases.yml` is
-retained strictly as a manual recovery and Stable/Full diagnostic workflow so two
-writers never overwrite Nightly casks).
+without another Full publisher. Nightly cask recovery and writes belong to the App
+protected `release-nightly-followups.yml` path, so the Tap never has a second Nightly
+writer to overwrite.
 
 ## Immutable Evidence
 
