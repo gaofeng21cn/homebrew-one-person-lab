@@ -9,6 +9,7 @@ const exists = (relativePath) => fs.existsSync(path.join(root, relativePath));
 
 for (const retiredPath of [
   '.github/workflows/stable-distribution.yml',
+  '.github/workflows/sync-from-app-releases.yml',
   'scripts/prepare-stable-distribution.mjs',
   'scripts/finalize-stable-distribution-receipt.mjs',
 ]) {
@@ -16,7 +17,6 @@ for (const retiredPath of [
 }
 
 const frameworkWorkflow = read('.github/workflows/sync-framework-artifact.yml');
-const nightlyWorkflow = read('.github/workflows/sync-from-app-releases.yml');
 const tapCheck = read('.github/workflows/tap-check.yml');
 
 assert.match(tapCheck, /workflow_dispatch:/);
@@ -24,20 +24,11 @@ assert.match(tapCheck, /distribution-qualification:/);
 assert.match(tapCheck, /if: github\.event_name == 'workflow_dispatch'/);
 assert.match(tapCheck, /brew audit --strict --online/);
 
-
-assert.match(nightlyWorkflow, /git add Casks\/one-person-lab-nightly\.rb/);
-assert.doesNotMatch(nightlyWorkflow, /git add[^\n]*one-person-lab-full/);
-assert.doesNotMatch(nightlyWorkflow, /git add Formula\/opl\.rb/);
-assert.match(nightlyWorkflow, /formal Full writes belong to the App protected append_full publisher/i);
-assert.match(nightlyWorkflow, /\[ "\$channel" != "full" \]/);
-
-for (const workflow of [tapCheck, nightlyWorkflow]) {
-  assert.match(workflow, /formula_casks=\(Casks\/one-person-lab\.rb\)/);
-  assert.match(workflow, /if \[ -f Casks\/one-person-lab-nightly\.rb \]; then/);
-  assert.match(workflow, /formula_casks\+=\(Casks\/one-person-lab-nightly\.rb\)/);
-  assert.match(workflow, /Full casks consume the App-owned embedded Base and must not depend on Formula opl/);
-  assert.match(workflow, /1bbc1afba6ca7f01c82b064dbf764d91f2f8ab6129bfec4ed65b160e171ca84e/);
-}
+assert.match(tapCheck, /formula_casks=\(Casks\/one-person-lab\.rb\)/);
+assert.match(tapCheck, /if \[ -f Casks\/one-person-lab-nightly\.rb \]; then/);
+assert.match(tapCheck, /formula_casks\+=\(Casks\/one-person-lab-nightly\.rb\)/);
+assert.match(tapCheck, /Full casks consume the App-owned embedded Base and must not depend on Formula opl/);
+assert.match(tapCheck, /1bbc1afba6ca7f01c82b064dbf764d91f2f8ab6129bfec4ed65b160e171ca84e/);
 
 
 console.log('Stable distribution authority boundary tests passed.');
