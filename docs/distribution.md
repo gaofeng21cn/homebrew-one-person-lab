@@ -12,8 +12,8 @@ OPL Framework GitHub source archive rather than npm, matching its digest-verifie
 Framework OCI artifact provenance. Formula installation does not initialize a
 workspace or run Package lifecycle operations.
 
-Standard (`one-person-lab`), Nightly (`one-person-lab-nightly`), `opl-fleet-agent`,
-`opl-gateway-companion`, and `opl-gemini-companion` Casks declare `auto_updates true` for Sparkle 2 Ed25519
+Standard (`one-person-lab`), Nightly (`one-person-lab-nightly`), and the independent
+utility Casks declare `auto_updates true` for Sparkle 2 Ed25519
 in-app updates. Standard and eligible Nightly App casks depend on Formula `opl`,
 whereas `one-person-lab-full` embeds the Base runtime inside the App bundle without
 depending on Formula `opl`. App first launch performs Framework reconciliation. Direct
@@ -22,9 +22,11 @@ exists, but only one compatible carrier may be active. Homebrew does not version
 or mutate Package payloads carried inside Full; installed Package lifecycle remains
 Framework-owned.
 
-Fleet Agent, OPL Gateway Companion, and Gemini Companion are independent casks. Each owner publishes
-its signed, notarized DMG, checksum, version, and metadata; the Tap verifies
-those exact bytes. OPL Gateway Companion's and Gemini Companion's release DMGs are universal. Neither cask
+The six independent utility Casks are `opl-gateway-companion`,
+`opl-fleet-agent`, `opl-fleet-host`, `opl-netfleet`, `opl-link`, and
+`photo-steward`. Each owner publishes its signed, notarized DMG, checksum,
+version, and metadata; the Tap verifies those exact bytes. OPL NetFleet is
+Apple-silicon-only and tracks the `macos-stable` appcast. None of these Casks
 depends on Formula `opl`.
 
 The Tap does not publish Package-specific Formulae or Casks. Allowed product
@@ -41,7 +43,10 @@ casks, workflows, and boundary tests.
 | Nightly cask | App protected `release-nightly-followups.yml` | Eligible immutable App Nightly prerelease |
 | Fleet Agent cask | `sync-dmg-cask-release.yml` (`opl-fleet-agent`) | Exact Fleet Agent release |
 | OPL Gateway Companion cask | `sync-dmg-cask-release.yml` (`opl-gateway-companion`) | Exact OPL Gateway Companion release |
-| Gemini Companion cask | `sync-dmg-cask-release.yml` (`opl-gemini-companion`) | Exact Gemini Companion release |
+| OPL Fleet Host cask | `sync-dmg-cask-release.yml` (`opl-fleet-host`) | Exact OPL Fleet Host release |
+| OPL NetFleet cask | `sync-dmg-cask-release.yml` (`opl-netfleet`) | `macos-stable` appcast version and exact versioned release |
+| OPL Link cask | `sync-dmg-cask-release.yml` (`opl-link`) | Exact OPL Link release |
+| Photo Steward cask | `sync-dmg-cask-release.yml` (`photo-steward`) | Exact Photo Steward release |
 
 Tap workflows serialize writes with `opl-homebrew-tap-write`. Framework Formula
 and App Casks advance independently; neither requires the other to advance. Full is an
@@ -62,7 +67,10 @@ Casks mirror exact owner-published asset names, URLs, and digests. Product
 versioning belongs to those releases; the Tap does not rewrite versions or
 manufacture assets to match a local naming convention. App release numbers use
 `YY.M.D`; Nightly uses `YY.M.D-nightly` with same-day `.r1` through `.r9`
-rebuilds. CI run identity belongs to release evidence.
+rebuilds. For OPL NetFleet, a sync without `--release-tag` reads the
+`macos-stable` appcast, resolves `sparkle:shortVersionString` to the versioned
+`vX.Y.Z` release, and verifies that release's DMG and checksum. CI run identity
+belongs to release evidence.
 
 ## Validation And Failure Routing
 
@@ -81,7 +89,8 @@ installed App, successful publication, or current remote cask.
 
 Formula version, source head, or archive checksum failures route to Framework.
 App tag, asset, digest, promotion, and notarization failures route to App.
-Fleet Agent, OPL Gateway Companion, and Gemini Companion failures route to their respective release
+Fleet Agent, OPL Gateway Companion, OPL Fleet Host, OPL NetFleet, OPL Link,
+and Photo Steward failures route to their respective release
 owners. Preserve that ownership when diagnosing transport failures; do not add
 Tap-local readiness or release-currentness state.
 

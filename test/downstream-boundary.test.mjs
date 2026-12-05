@@ -41,13 +41,24 @@ const caskFiles = fs.readdirSync(path.join(root, 'Casks'))
   .filter((name) => name.endsWith('.rb'))
   .sort();
 assert.deepEqual(
-  caskFiles.filter((name) => !['one-person-lab-nightly.rb', 'opl-fleet-agent.rb', 'opl-gateway-companion.rb', 'opl-gemini-companion.rb'].includes(name)),
+  caskFiles.filter((name) => ![
+    'one-person-lab-nightly.rb',
+    'opl-fleet-agent.rb',
+    'opl-gateway-companion.rb',
+    'opl-fleet-host.rb',
+    'opl-netfleet.rb',
+    'opl-link.rb',
+    'photo-steward.rb',
+  ].includes(name)),
   ['one-person-lab-full.rb', 'one-person-lab.rb'],
-  'the tap may publish only the Stable, Full, optional Nightly, Fleet Agent, OPL Gateway Companion, and Gemini Companion casks',
+  'the tap may publish only the Stable, Full, optional Nightly, and six independent utility casks',
 );
 assert.ok(caskFiles.includes('opl-fleet-agent.rb'), 'the unified OPL Tap must publish OPL Fleet Agent');
 assert.ok(caskFiles.includes('opl-gateway-companion.rb'), 'the unified OPL Tap must publish OPL Gateway Companion');
-assert.ok(caskFiles.includes('opl-gemini-companion.rb'), 'the unified OPL Tap must publish Gemini Companion');
+for (const utility of ['opl-fleet-host.rb', 'opl-netfleet.rb', 'opl-link.rb', 'photo-steward.rb']) {
+  assert.ok(caskFiles.includes(utility), `the unified OPL Tap must publish ${utility}`);
+}
+assert.ok(!caskFiles.includes('opl-gemini-companion.rb'), 'Gemini Companion must migrate to opl-fleet-host');
 
 const standardCask = read('Casks/one-person-lab.rb');
 const fullCask = read('Casks/one-person-lab-full.rb');

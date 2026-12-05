@@ -8,7 +8,7 @@
 
 # One Person Lab Homebrew Tap
 
-Install OPL Base, One Person Lab App, OPL Fleet Agent, OPL Gateway Companion, and Gemini Companion
+Install OPL Base, One Person Lab App, and the independent OPL utility Casks
 from their owner-published releases. This repository is a downstream index;
 [distribution architecture](docs/distribution.md) owns the maintainer boundary.
 
@@ -48,9 +48,19 @@ brew install --cask opl-fleet-agent
 open -a "OPL Fleet Agent"
 brew install --cask opl-gateway-companion
 open -a "OPL Gateway Companion"
-brew install --cask opl-gemini-companion
-open -a "Gemini Companion"
+brew install --cask opl-fleet-host
+open -a "OPL Fleet Host"
+brew install --cask opl-netfleet
+open -a "OPL NetFleet"
+brew install --cask opl-link
+open -a "OPL Link"
+brew install --cask photo-steward
+open -a "Photo Steward"
 ```
+
+OPL NetFleet requires Apple silicon. `opl-gemini-companion` migrates to
+`opl-fleet-host`, while the former Gateway Companion tokens migrate to
+`opl-gateway-companion`.
 
 ## Update
 
