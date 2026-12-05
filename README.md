@@ -60,8 +60,9 @@ open -a "Photo Steward"
 
 OPL NetFleet requires Apple silicon. `opl-gemini-companion` migrates to
 `opl-fleet-host`, the former Gateway Companion tokens migrate to
-`opl-gateway-companion`, and `opl-link` serves the notarized desktop companion
-until `opl-fleet-link` publishes its initial signed release.
+`opl-gateway-companion`, and `opl-fleet-link` delivers the signed and notarized
+computer-side companion (`OPL Fleet Link.app`) pairing with `opl-link` on mobile
+and Web.
 
 ## Update
 
