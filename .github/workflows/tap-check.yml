@@ -51,8 +51,8 @@ jobs:
             fi
             echo "::warning::Accepting the exact legacy Full cask as read-only migration input; any replacement must remove the Formula dependency."
           fi
-          if find Casks -type f ! -name 'one-person-lab.rb' ! -name 'one-person-lab-nightly.rb' ! -name 'one-person-lab-full.rb' ! -name 'opl-fleet-agent.rb' ! -name 'opl-gateway-companion.rb' ! -name 'opl-gemini-companion.rb' | grep .; then
-            echo "::error::This tap may publish only the stable, nightly, and Full App casks plus OPL Fleet Agent, OPL Gateway Companion, and Gemini Companion."
+          if find Casks -type f ! -name 'one-person-lab.rb' ! -name 'one-person-lab-nightly.rb' ! -name 'one-person-lab-full.rb' ! -name 'opl-fleet-agent.rb' ! -name 'opl-gateway-companion.rb' ! -name 'opl-fleet-host.rb' ! -name 'opl-netfleet.rb' ! -name 'opl-link.rb' ! -name 'photo-steward.rb' | grep .; then
+            echo "::error::This tap may publish only the stable, nightly, and Full App casks plus the six independent utility casks."
             exit 1
           fi
           published_casks=(Casks/one-person-lab.rb Casks/one-person-lab-full.rb)
@@ -77,11 +77,13 @@ jobs:
             echo "::error::OPL Gateway Companion must remain independent of Formula opl."
             exit 1
           fi
-          grep -q '# release_truth_authority: opl-gemini-companion_release' Casks/opl-gemini-companion.rb || { echo "::error::Gemini Companion release truth must remain in opl-gemini-companion."; exit 1; }
-          if grep -q 'depends_on formula:' Casks/opl-gemini-companion.rb; then
-            echo "::error::Gemini Companion must remain independent of Formula opl."
-            exit 1
-          fi
+          for utility in opl-fleet-host opl-netfleet opl-link photo-steward; do
+            grep -q "# release_truth_authority: ${utility}_release" "Casks/${utility}.rb" || { echo "::error::${utility} release truth must remain with its owner."; exit 1; }
+            if grep -q 'depends_on formula:' "Casks/${utility}.rb"; then
+              echo "::error::${utility} must remain independent of Formula opl."
+              exit 1
+            fi
+          done
           if grep -R "One-Person-Lab-Full" "${formula_casks[@]}"; then
             echo "::error::Only Casks/one-person-lab-full.rb may reference Full first-install assets."
             exit 1
@@ -152,11 +154,13 @@ jobs:
           trap report_gateway_companion_release_failure ERR
           brew style --cask "$GITHUB_REPOSITORY/opl-gateway-companion"
           brew audit --cask --online "$GITHUB_REPOSITORY/opl-gateway-companion"
-          report_gemini_companion_release_failure() {
-            status=$?
-            echo "::error::Gemini Companion Cask audit failed in a downstream mirror. Route the asset, digest, signing, or packaging output to gaofeng21cn/opl-gemini-companion."
-            exit "$status"
-          }
-          trap report_gemini_companion_release_failure ERR
-          brew style --cask "$GITHUB_REPOSITORY/opl-gemini-companion"
-          brew audit --cask --online "$GITHUB_REPOSITORY/opl-gemini-companion"
+          for utility in opl-fleet-host opl-netfleet opl-link photo-steward; do
+            report_utility_release_failure() {
+              status=$?
+              echo "::error::${utility} Cask audit failed in a downstream mirror. Route the asset, digest, signing, or packaging output to gaofeng21cn/${utility}."
+              exit "$status"
+            }
+            trap report_utility_release_failure ERR
+            brew style --cask "$GITHUB_REPOSITORY/${utility}"
+            brew audit --cask --online "$GITHUB_REPOSITORY/${utility}"
+          done

@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "scripts": {
+    "test": "node test/downstream-boundary.test.mjs && node test/stable-distribution.test.mjs && node test/dmg-cask-sync.test.mjs"
+  }
+}

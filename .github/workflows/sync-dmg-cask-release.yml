@@ -11,7 +11,10 @@ on:
         options:
           - opl-gateway-companion
           - opl-fleet-agent
-          - opl-gemini-companion
+          - opl-fleet-host
+          - opl-netfleet
+          - opl-link
+          - photo-steward
       release_tag:
         description: Optional exact release tag, for example v0.4.5 or v0.2.50
         required: false
@@ -33,7 +36,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        target: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.target || 'opl-gateway-companion') || '["opl-gateway-companion", "opl-fleet-agent", "opl-gemini-companion"]') }}
+        target: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.target || 'opl-gateway-companion') || '["opl-gateway-companion", "opl-fleet-agent", "opl-fleet-host", "opl-netfleet", "opl-link", "photo-steward"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

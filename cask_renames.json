@@ -1,4 +1,5 @@
 {
   "opl-codex-model-manager": "opl-gateway-companion",
-  "opl-codex-models": "opl-gateway-companion"
+  "opl-codex-models": "opl-gateway-companion",
+  "opl-gemini-companion": "opl-fleet-host"
 }

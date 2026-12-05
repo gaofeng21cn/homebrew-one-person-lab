@@ -56,25 +56,93 @@ export const TARGETS = {
     app: 'OPL Fleet Agent.app',
     uninstall: '',
   },
-  'opl-gemini-companion': {
-    token: 'opl-gemini-companion',
-    label: 'Gemini Companion',
-    releaseRepo: 'gaofeng21cn/opl-gemini-companion',
-    dmgName: 'OPL-Gemini-Companion.dmg',
-    checksumName: 'OPL-Gemini-Companion.dmg.sha256',
-    defaultCaskPath: path.join('Casks', 'opl-gemini-companion.rb'),
-    tempPrefix: 'opl-gemini-companion-cask.',
-    name: 'Gemini Companion',
+  'opl-fleet-host': {
+    token: 'opl-fleet-host',
+    label: 'OPL Fleet Host',
+    releaseRepo: 'gaofeng21cn/opl-fleet-host',
+    dmgName: 'OPL-Fleet-Host.dmg',
+    checksumName: 'OPL-Fleet-Host.dmg.sha256',
+    defaultCaskPath: path.join('Casks', 'opl-fleet-host.rb'),
+    tempPrefix: 'opl-fleet-host-cask.',
+    name: 'OPL Fleet Host',
     desc: 'Menu bar bridge for Gemini desktop control and local coding CLIs',
-    homepage: 'https://github.com/gaofeng21cn/opl-gemini-companion',
+    homepage: 'https://github.com/gaofeng21cn/opl-fleet-host',
     hasLivecheck: true,
     autoUpdates: true,
     macos: ':ventura',
     boundaryComments: [
-      '  # release_truth_authority: opl-gemini-companion_release',
+      '  # release_truth_authority: opl-fleet-host_release',
       '  # downstream_mirror_only: true',
     ],
-    app: 'Gemini Companion.app',
+    app: 'OPL Fleet Host.app',
+    uninstall: '',
+  },
+  'opl-netfleet': {
+    token: 'opl-netfleet',
+    label: 'OPL NetFleet',
+    releaseRepo: 'gaofeng21cn/opl-netfleet',
+    dmgName: 'OPL-NetFleet-macos-arm64.dmg',
+    checksumName: 'OPL-NetFleet-macos-arm64.dmg.sha256',
+    defaultCaskPath: path.join('Casks', 'opl-netfleet.rb'),
+    tempPrefix: 'opl-netfleet-cask.',
+    name: 'OPL NetFleet',
+    desc: 'Unified proxy and service-card routing control plane',
+    homepage: 'https://github.com/gaofeng21cn/opl-netfleet',
+    livecheck: {
+      url: 'https://github.com/gaofeng21cn/opl-netfleet/releases/download/macos-stable/appcast.xml',
+      strategy: ':sparkle, &:short_version',
+    },
+    appcastReleaseTag: 'macos-stable',
+    autoUpdates: true,
+    arch: ':arm64',
+    macos: ':ventura',
+    boundaryComments: [
+      '  # release_truth_authority: opl-netfleet_release',
+      '  # downstream_mirror_only: true',
+    ],
+    app: 'OPL NetFleet.app',
+    uninstall: '',
+  },
+  'opl-link': {
+    token: 'opl-link',
+    label: 'OPL Link',
+    releaseRepo: 'gaofeng21cn/opl-link',
+    dmgName: 'OPL-Link.dmg',
+    checksumName: 'OPL-Link.dmg.sha256',
+    defaultCaskPath: path.join('Casks', 'opl-link.rb'),
+    tempPrefix: 'opl-link-cask.',
+    name: 'OPL Link',
+    desc: 'Menu bar companion for mobile encrypted access to local AI sessions',
+    homepage: 'https://github.com/gaofeng21cn/opl-link',
+    hasLivecheck: true,
+    autoUpdates: true,
+    macos: ':ventura',
+    boundaryComments: [
+      '  # release_truth_authority: opl-link_release',
+      '  # downstream_mirror_only: true',
+    ],
+    app: 'OPL Link.app',
+    uninstall: '',
+  },
+  'photo-steward': {
+    token: 'photo-steward',
+    label: 'Photo Steward',
+    releaseRepo: 'gaofeng21cn/photo-steward',
+    dmgName: 'Photo-Steward.dmg',
+    checksumName: 'Photo-Steward.dmg.sha256',
+    defaultCaskPath: path.join('Casks', 'photo-steward.rb'),
+    tempPrefix: 'photo-steward-cask.',
+    name: 'Photo Steward',
+    desc: 'Guarded iCloud Photos mirroring and review console',
+    homepage: 'https://github.com/gaofeng21cn/photo-steward',
+    hasLivecheck: true,
+    autoUpdates: true,
+    macos: ':ventura',
+    boundaryComments: [
+      '  # release_truth_authority: photo-steward_release',
+      '  # downstream_mirror_only: true',
+    ],
+    app: 'Photo Steward.app',
     uninstall: '',
   },
 };
@@ -168,6 +236,20 @@ export function checksumFromFile(content, target) {
   return match[1].toLowerCase();
 }
 
+export function releaseTagFromAppcast(content, target) {
+  const { label, appcastReleaseTag } = getTargetConfig(target);
+  if (!appcastReleaseTag) {
+    throw new Error(`${label} does not define an appcast release channel.`);
+  }
+  const match = String(content).match(
+    /<sparkle:shortVersionString>\s*([0-9]+\.[0-9]+\.[0-9]+)\s*<\/sparkle:shortVersionString>/i,
+  );
+  if (!match) {
+    throw new Error(`${label} appcast must declare sparkle:shortVersionString as X.Y.Z.`);
+  }
+  return `v${match[1]}`;
+}
+
 export function verifyDownloadedAssets({ target, release, dmgBytes, checksumBytes }) {
   const { dmgName, checksumName } = getTargetConfig(target);
   const assets = Array.isArray(release.assets) ? release.assets : [];
@@ -203,7 +285,15 @@ export function renderCask({ target, version, checksum }) {
     '',
   ];
 
-  if (config.hasLivecheck) {
+  if (config.livecheck) {
+    lines.push(
+      '  livecheck do',
+      `    url ${config.livecheck.url ? `"${config.livecheck.url}"` : ':url'}`,
+      `    strategy ${config.livecheck.strategy}`,
+      '  end',
+      '',
+    );
+  } else if (config.hasLivecheck) {
     lines.push(
       '  livecheck do',
       '    url :url',
@@ -215,6 +305,10 @@ export function renderCask({ target, version, checksum }) {
 
   if (config.autoUpdates) {
     lines.push('  auto_updates true');
+  }
+
+  if (config.arch) {
+    lines.push(`  depends_on arch: ${config.arch}`);
   }
 
   lines.push(
@@ -261,17 +355,39 @@ function downloadReleaseAssets(config, tag, destination) {
   ], { stdio: 'inherit' });
 }
 
+function downloadReleaseAsset(config, tag, assetName, destination) {
+  execFileSync('gh', [
+    'release',
+    'download',
+    tag,
+    '--repo',
+    config.releaseRepo,
+    '--dir',
+    destination,
+    '--pattern',
+    assetName,
+  ], { stdio: 'inherit' });
+}
+
 export function main(argv = process.argv.slice(2)) {
   const options = parseArgs(argv);
   const config = getTargetConfig(options.target);
   try {
-    const viewArgs = ['release', 'view'];
-    if (options.releaseTag) viewArgs.push(options.releaseTag);
-    viewArgs.push('--repo', config.releaseRepo, '--json', 'tagName,isDraft,isPrerelease,assets');
-    const release = ghJson(viewArgs);
-    const { tag, version } = validateRelease(release, options.releaseTag, options.target);
     const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), config.tempPrefix));
     try {
+      let releaseTag = options.releaseTag;
+      if (!releaseTag && config.appcastReleaseTag) {
+        downloadReleaseAsset(config, config.appcastReleaseTag, 'appcast.xml', temporaryDirectory);
+        releaseTag = releaseTagFromAppcast(
+          fs.readFileSync(path.join(temporaryDirectory, 'appcast.xml'), 'utf8'),
+          options.target,
+        );
+      }
+      const viewArgs = ['release', 'view'];
+      if (releaseTag) viewArgs.push(releaseTag);
+      viewArgs.push('--repo', config.releaseRepo, '--json', 'tagName,isDraft,isPrerelease,assets');
+      const release = ghJson(viewArgs);
+      const { tag, version } = validateRelease(release, releaseTag, options.target);
       downloadReleaseAssets(config, tag, temporaryDirectory);
       const checksum = verifyDownloadedAssets({
         target: options.target,
