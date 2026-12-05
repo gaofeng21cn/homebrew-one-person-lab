@@ -52,8 +52,8 @@ brew install --cask opl-fleet-host
 open -a "OPL Fleet Host"
 brew install --cask opl-netfleet
 open -a "OPL NetFleet"
-brew install --cask opl-link
-open -a "OPL Link"
+brew install --cask opl-fleet-link
+open -a "OPL Fleet Link"
 brew install --cask photo-steward
 open -a "Photo Steward"
 ```

@@ -51,7 +51,7 @@ jobs:
             fi
             echo "::warning::Accepting the exact legacy Full cask as read-only migration input; any replacement must remove the Formula dependency."
           fi
-          if find Casks -type f ! -name 'one-person-lab.rb' ! -name 'one-person-lab-nightly.rb' ! -name 'one-person-lab-full.rb' ! -name 'opl-fleet-agent.rb' ! -name 'opl-gateway-companion.rb' ! -name 'opl-fleet-host.rb' ! -name 'opl-netfleet.rb' ! -name 'opl-link.rb' ! -name 'photo-steward.rb' | grep .; then
+          if find Casks -type f ! -name 'one-person-lab.rb' ! -name 'one-person-lab-nightly.rb' ! -name 'one-person-lab-full.rb' ! -name 'opl-fleet-agent.rb' ! -name 'opl-gateway-companion.rb' ! -name 'opl-fleet-host.rb' ! -name 'opl-netfleet.rb' ! -name 'opl-fleet-link.rb' ! -name 'photo-steward.rb' | grep .; then
             echo "::error::This tap may publish only the stable, nightly, and Full App casks plus the six independent utility casks."
             exit 1
           fi
@@ -77,7 +77,7 @@ jobs:
             echo "::error::OPL Gateway Companion must remain independent of Formula opl."
             exit 1
           fi
-          for utility in opl-fleet-host opl-netfleet opl-link photo-steward; do
+          for utility in opl-fleet-host opl-netfleet opl-fleet-link photo-steward; do
             grep -q "# release_truth_authority: ${utility}_release" "Casks/${utility}.rb" || { echo "::error::${utility} release truth must remain with its owner."; exit 1; }
             if grep -q 'depends_on formula:' "Casks/${utility}.rb"; then
               echo "::error::${utility} must remain independent of Formula opl."
@@ -154,7 +154,7 @@ jobs:
           trap report_gateway_companion_release_failure ERR
           brew style --cask "$GITHUB_REPOSITORY/opl-gateway-companion"
           brew audit --cask --online "$GITHUB_REPOSITORY/opl-gateway-companion"
-          for utility in opl-fleet-host opl-netfleet opl-link photo-steward; do
+          for utility in opl-fleet-host opl-netfleet opl-fleet-link photo-steward; do
             report_utility_release_failure() {
               status=$?
               echo "::error::${utility} Cask audit failed in a downstream mirror. Route the asset, digest, signing, or packaging output to gaofeng21cn/${utility}."

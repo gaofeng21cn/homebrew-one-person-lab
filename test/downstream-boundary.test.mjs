@@ -47,7 +47,7 @@ assert.deepEqual(
     'opl-gateway-companion.rb',
     'opl-fleet-host.rb',
     'opl-netfleet.rb',
-    'opl-link.rb',
+    'opl-fleet-link.rb',
     'photo-steward.rb',
   ].includes(name)),
   ['one-person-lab-full.rb', 'one-person-lab.rb'],
@@ -55,7 +55,7 @@ assert.deepEqual(
 );
 assert.ok(caskFiles.includes('opl-fleet-agent.rb'), 'the unified OPL Tap must publish OPL Fleet Agent');
 assert.ok(caskFiles.includes('opl-gateway-companion.rb'), 'the unified OPL Tap must publish OPL Gateway Companion');
-for (const utility of ['opl-fleet-host.rb', 'opl-netfleet.rb', 'opl-link.rb', 'photo-steward.rb']) {
+for (const utility of ['opl-fleet-host.rb', 'opl-netfleet.rb', 'opl-fleet-link.rb', 'photo-steward.rb']) {
   assert.ok(caskFiles.includes(utility), `the unified OPL Tap must publish ${utility}`);
 }
 assert.ok(!caskFiles.includes('opl-gemini-companion.rb'), 'Gemini Companion must migrate to opl-fleet-host');

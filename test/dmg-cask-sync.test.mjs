@@ -34,7 +34,7 @@ assert.deepEqual(
     'opl-fleet-agent',
     'opl-fleet-host',
     'opl-netfleet',
-    'opl-link',
+    'opl-fleet-link',
     'photo-steward',
   ],
 );
@@ -122,7 +122,7 @@ const targetCases = [
     },
   },
   {
-    target: 'opl-link',
+    target: 'opl-fleet-link',
     sampleVersion: '0.2.5',
     sampleChecksum: '9c787237209238ef6646ddb2415c650bf949b7c4ee89bc1a1cee7ed4404ed553',
     wrongDmgName: 'Other.dmg',
@@ -130,7 +130,7 @@ const targetCases = [
       assert.match(content, /depends_on macos: :ventura/);
       assert.match(content, /auto_updates true/);
       assert.match(content, /strategy :github_latest/);
-      assert.match(content, /app "OPL Link\.app"/);
+      assert.match(content, /app "OPL Fleet Link\.app"/);
       assert.doesNotMatch(content, /depends_on formula:/);
     },
   },
@@ -161,7 +161,7 @@ assert.throws(
   /shortVersionString/,
 );
 assert.throws(
-  () => releaseTagFromAppcast(appcastFixture, 'opl-link'),
+  () => releaseTagFromAppcast(appcastFixture, 'opl-fleet-link'),
   /does not define an appcast release channel/,
 );
 

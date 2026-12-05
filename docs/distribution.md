@@ -23,7 +23,7 @@ or mutate Package payloads carried inside Full; installed Package lifecycle rema
 Framework-owned.
 
 The six independent utility Casks are `opl-gateway-companion`,
-`opl-fleet-agent`, `opl-fleet-host`, `opl-netfleet`, `opl-link`, and
+`opl-fleet-agent`, `opl-fleet-host`, `opl-netfleet`, `opl-fleet-link`, and
 `photo-steward`. Each owner publishes its signed, notarized DMG, checksum,
 version, and metadata; the Tap verifies those exact bytes. OPL NetFleet is
 Apple-silicon-only and tracks the `macos-stable` appcast. None of these Casks
@@ -45,7 +45,7 @@ casks, workflows, and boundary tests.
 | OPL Gateway Companion cask | `sync-dmg-cask-release.yml` (`opl-gateway-companion`) | Exact OPL Gateway Companion release |
 | OPL Fleet Host cask | `sync-dmg-cask-release.yml` (`opl-fleet-host`) | Exact OPL Fleet Host release |
 | OPL NetFleet cask | `sync-dmg-cask-release.yml` (`opl-netfleet`) | `macos-stable` appcast version and exact versioned release |
-| OPL Link cask | `sync-dmg-cask-release.yml` (`opl-link`) | Exact OPL Link release |
+| OPL Fleet Link cask | `sync-dmg-cask-release.yml` (`opl-fleet-link`) | Exact OPL Fleet Link release |
 | Photo Steward cask | `sync-dmg-cask-release.yml` (`photo-steward`) | Exact Photo Steward release |
 
 Tap workflows serialize writes with `opl-homebrew-tap-write`. Framework Formula
@@ -89,7 +89,7 @@ installed App, successful publication, or current remote cask.
 
 Formula version, source head, or archive checksum failures route to Framework.
 App tag, asset, digest, promotion, and notarization failures route to App.
-Fleet Agent, OPL Gateway Companion, OPL Fleet Host, OPL NetFleet, OPL Link,
+Fleet Agent, OPL Gateway Companion, OPL Fleet Host, OPL NetFleet, OPL Fleet Link,
 and Photo Steward failures route to their respective release
 owners. Preserve that ownership when diagnosing transport failures; do not add
 Tap-local readiness or release-currentness state.
