@@ -2,7 +2,7 @@ cask "one-person-lab-full" do
   version "1.0.0"
   sha256 "6cf398a2342eae5a8fa950f7643d32cbfa0bfd4057fe8c5eb7a0346da954a272"
 
-  url "https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v1.0.0/One-Person-Lab-Full-1.0.0-mac-arm64.dmg"
+  url "https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v#{version}/One-Person-Lab-Full-#{version}-mac-arm64.dmg"
   name "One Person Lab Full"
   desc "Complete first-install package for One Person Lab"
   homepage "https://github.com/gaofeng21cn/one-person-lab-app"

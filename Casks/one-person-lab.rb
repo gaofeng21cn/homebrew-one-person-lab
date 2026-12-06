@@ -2,7 +2,7 @@ cask "one-person-lab" do
   version "1.0.0"
   sha256 "b1abad7a7aa16966b4aa5918dd4090790cfffab63db0fe0217f24014f4244789"
 
-  url "https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v1.0.0/One-Person-Lab-1.0.0-mac-arm64.dmg"
+  url "https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v#{version}/One-Person-Lab-#{version}-mac-arm64.dmg"
   name "One Person Lab"
   desc "AI-first desktop research and agent orchestration app"
   homepage "https://github.com/gaofeng21cn/one-person-lab-app"
