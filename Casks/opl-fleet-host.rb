@@ -1,6 +1,6 @@
 cask "opl-fleet-host" do
-  version "0.3.1"
-  sha256 "b720ac6d9e9e8e3919c0852728665441b35a620f70b7f894d54aa4f2d59d6eeb"
+  version "0.3.6"
+  sha256 "64aef2013166ca7bafe44baea6594aaa82cb5f0363bd1bbefd65b174d6cf7a87"
 
   url "https://github.com/gaofeng21cn/opl-fleet-host/releases/download/v#{version}/OPL-Fleet-Host.dmg"
   name "OPL Fleet Host"
