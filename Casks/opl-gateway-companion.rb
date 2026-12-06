@@ -1,6 +1,6 @@
 cask "opl-gateway-companion" do
-  version "0.5.6"
-  sha256 "b90c5774c735f0b900fa12f3f3526f2a7c0dd45a460182b14b9bb5542b99adf4"
+  version "0.5.7"
+  sha256 "c5e923a9057c282b39558b6987906fa3a4b18fd202833a8449053c1281d6b8a2"
 
   url "https://github.com/gaofeng21cn/opl-gateway-companion/releases/download/v#{version}/OPL-Gateway-Companion.dmg"
   name "OPL Gateway Companion"
