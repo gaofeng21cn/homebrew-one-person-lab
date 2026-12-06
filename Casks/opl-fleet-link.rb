@@ -1,6 +1,6 @@
 cask "opl-fleet-link" do
-  version "0.3.2"
-  sha256 "48d03ebc45dd737fa4c4290f8d128ccbdce638ed1871527db2deed83e6b8e92c"
+  version "0.3.4"
+  sha256 "a797d6fe80547a88a403ab4f206754f2d34f496ebbcef1366521dd9bb67281bd"
 
   url "https://github.com/gaofeng21cn/opl-fleet-link/releases/download/v#{version}/OPL-Fleet-Link.dmg"
   name "OPL Fleet Link"
