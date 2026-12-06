@@ -13,7 +13,7 @@ export { DEFAULT_APP_REPO };
 const sha256HexPattern = /^[a-f0-9]{64}$/i;
 const sha256PrefixedPattern = /^sha256:(?<hash>[a-f0-9]{64})$/i;
 const optionalPrefixSha256Pattern = /^(?:sha256:)?(?<hash>[a-f0-9]{64})$/i;
-const stableVersionPattern = /^[0-9]{2}\.(?:[1-9]|1[0-2])\.(?:[1-9]|[12][0-9]|3[01])$/;
+const stableVersionPattern = /^(?:(?:[1-9]|1[0-9])\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-r[1-9][0-9]*)?|(?:2[6-9]|[3-9][0-9])\.(?:[1-9]|1[0-2])\.(?:[1-9]|[12][0-9]|3[01]))$/;
 const nightlyVersionPattern = /^[0-9]{2}\.(?:[1-9]|1[0-2])\.(?:[1-9]|[12][0-9]|3[01])-nightly(?:\.r[1-9])?$/;
 const appReleaseFailurePattern = /No published nightly release found|Latest stable release|Missing release asset|must expose a sha256 digest|Draft releases|Stable cask updates must (?:read|use)|Nightly cask updates must (?:read|use)/;
 
@@ -345,7 +345,7 @@ export function main(argv = process.argv.slice(2)) {
 
   const version = versionFromTag(tag);
   if ((options.channel === 'stable' || options.channel === 'full') && !stableVersionPattern.test(version)) {
-    throw new Error('Stable cask updates must use YY.M.D without a same-day suffix.');
+    throw new Error('Stable cask updates must use GA SemVer (1..19.Y.Z[-rN]) or YY.M.D without a same-day suffix.');
   }
   if (options.channel === 'nightly' && !nightlyVersionPattern.test(version)) {
     throw new Error('Nightly cask updates must use YY.M.D-nightly or YY.M.D-nightly.r1 through .r9.');

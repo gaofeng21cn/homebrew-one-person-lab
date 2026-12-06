@@ -69,15 +69,30 @@ function assertCsvStableCask(content, { token, dmgPrefix, requiresFormula }) {
   assert.match(content, new RegExp(`^cask "${token}" do$`, 'm'));
   const versionMatch = content.match(/^\s*version "([^"]+)"$/m);
   assert.ok(versionMatch, `${token} must declare version`);
-  const parts = versionMatch[1].split(',');
-  assert.equal(parts.length, 2, `${token} version must use updater,display CSV semantics`);
-  assert.ok(parts[0] && parts[1], `${token} CSV version parts must be non-empty`);
+  const rawVersion = versionMatch[1];
   assert.match(content, /^\s*sha256 "[a-f0-9]{64}"$/m, `${token} must declare a 64-char sha256`);
-  assert.match(
-    content,
-    new RegExp(`^\\s*url "https://github\\.com/gaofeng21cn/one-person-lab-app/releases/download/v#\\{version\\.csv\\.second\\}/${dmgPrefix}-#\\{version\\.csv\\.second\\}-mac-arm64\\.dmg"$`, 'm'),
-    `${token} URL must bind the display version`,
-  );
+  if (rawVersion.includes(',')) {
+    const parts = rawVersion.split(',');
+    assert.equal(parts.length, 2, `${token} CSV version must use updater,display semantics`);
+    assert.ok(parts[0] && parts[1], `${token} CSV version parts must be non-empty`);
+    assert.match(
+      content,
+      new RegExp(`^\\s*url "https://github\\.com/gaofeng21cn/one-person-lab-app/releases/download/v#\\{version\\.csv\\.second\\}/${dmgPrefix}-#\\{version\\.csv\\.second\\}-mac-arm64\\.dmg"$`, 'm'),
+      `${token} URL must bind the display version`,
+    );
+  } else {
+    assert.match(
+      rawVersion,
+      /^(?:[1-9]|1[0-9])\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-r[1-9][0-9]*)?$/,
+      `${token} non-CSV version must use canonical GA SemVer (1..19.Y.Z)`,
+    );
+    const escapedVer = rawVersion.replaceAll('.', '\\.');
+    assert.match(
+      content,
+      new RegExp(`^\\s*url "https://github\\.com/gaofeng21cn/one-person-lab-app/releases/download/v(?:#\\{version\\}|${escapedVer})/${dmgPrefix}-(?:#\\{version\\}|${escapedVer})-mac-arm64\\.dmg"$`, 'm'),
+      `${token} URL must bind the GA SemVer version`,
+    );
+  }
   assert.match(content, /^\s*depends_on arch: :arm64$/m);
   assert.match(content, /^\s*depends_on macos: :ventura$/m);
   assert.doesNotMatch(content, /depends_on macos: :big_sur/);
@@ -511,7 +526,8 @@ try {
 
   for (const [channel, tag] of [
     ['stable', 'v26.7.12-a'],
-    ['stable', 'v1.2.3'],
+    ['stable', 'v0.2.3'],
+    ['stable', 'v20.1.0'],
     ['nightly', 'v26.7.12-nightly.r0'],
     ['nightly', 'v26.7.12-nightly.r10'],
     ['nightly', 'v26.7.12-nightly.123456789.1'],

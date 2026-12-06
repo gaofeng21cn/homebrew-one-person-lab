@@ -32,11 +32,14 @@ export function renderHomebrewDownloadUrl({
   const resolvedUpdater = updaterVersion || version;
   const usesCsvVersion = resolvedUpdater !== version;
   if (downloadUrl) {
-    if (!usesCsvVersion) return downloadUrl;
+    const versionToken = usesCsvVersion ? '#{version.csv.second}' : '#{version}';
     if (!downloadUrl.includes(version)) {
-      throw new Error('Homebrew download URL must include display_version when updater_version differs.');
+      if (usesCsvVersion) {
+        throw new Error('Homebrew download URL must include display_version when updater_version differs.');
+      }
+      return downloadUrl;
     }
-    return downloadUrl.replaceAll(version, '#{version.csv.second}');
+    return downloadUrl.replaceAll(version, versionToken);
   }
   const isFull = packageKind === 'app_full_first_install';
   const versionToken = usesCsvVersion ? '#{version.csv.second}' : '#{version}';
