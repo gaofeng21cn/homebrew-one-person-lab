@@ -2,6 +2,8 @@ name: Sync Framework Formula
 on:
   schedule:
     - cron: '13 2 * * *'
+  repository_dispatch:
+    types: [sync-framework]
   workflow_dispatch:
     inputs:
       artifact_digest:
@@ -20,7 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Generate Formula from independent Framework artifact
         env:
-          ARTIFACT_DIGEST: ${{ inputs.artifact_digest }}
+          ARTIFACT_DIGEST: ${{ inputs.artifact_digest || github.event.client_payload.artifact_digest || '' }}
         run: |
           if [ -n "$ARTIFACT_DIGEST" ]; then
             node scripts/sync-formula-from-framework-artifact.mjs --artifact-ref "ghcr.io/gaofeng21cn/one-person-lab-framework@$ARTIFACT_DIGEST"
