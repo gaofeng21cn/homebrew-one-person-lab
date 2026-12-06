@@ -26,7 +26,6 @@ Choose one App variant:
 | --- | --- |
 | `one-person-lab` | Stable Standard App plus the `opl` Base Formula |
 | `one-person-lab-full` | Explicit Stable first-install Full DMG with embedded Base; no second Formula |
-| `one-person-lab-nightly` | Opt-in immutable Nightly prerelease when available, with the Base Formula |
 
 For a headless Base installation:
 
@@ -58,9 +57,13 @@ brew install --cask photo-steward
 open -a "Photo Steward"
 ```
 
+This tap currently offers Fleet Agent, Fleet Link, Fleet Host, and Gateway
+Companion under their individual Cask tokens. The standalone Fleet Bridge DMG
+is available from the [OPL Fleet Bridge releases](https://github.com/gaofeng21cn/opl-fleet-bridge/releases/latest).
+
 OPL NetFleet requires Apple silicon. `opl-gemini-companion` migrates to
 `opl-fleet-host`, the former Gateway Companion tokens migrate to
-`opl-gateway-companion`, and `opl-fleet-link` delivers the signed and notarized
+`opl-gateway-companion`, and `opl-link` migrates to `opl-fleet-link`. The `opl-fleet-link` Cask delivers the signed and notarized
 computer-side companion (`OPL Fleet Link.app`) pairing with `opl-link` on mobile
 and Web.
 
