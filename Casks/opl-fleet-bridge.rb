@@ -4,7 +4,7 @@ cask "opl-fleet-bridge" do
 
   url "https://github.com/gaofeng21cn/opl-fleet-bridge/releases/download/v#{version}/OPL-Fleet-Bridge.dmg"
   name "OPL Fleet Bridge"
-  desc "Unified menu bar companion for local AI fuel, OPL Link, Gateway, and Fleet compute"
+  desc "Unified menu bar companion for AI fuel, OPL Link, Gateway & Fleet compute"
   homepage "https://github.com/gaofeng21cn/opl-fleet-bridge"
 
   livecheck do

@@ -68,7 +68,7 @@ const targetCases = [
       assert.match(content, /depends_on macos: :sonoma/);
       assert.match(content, /auto_updates true/);
       assert.match(content, /strategy :github_latest/);
-      assert.match(content, /desc "Unified menu bar companion for local AI fuel, OPL Link, Gateway, and Fleet compute"/);
+      assert.match(content, /desc "Unified menu bar companion for AI fuel, OPL Link, Gateway & Fleet compute"/);
       assert.match(content, /app "OPL Fleet Bridge\.app"/);
       assert.doesNotMatch(content, /depends_on formula:/);
     },
