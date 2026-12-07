@@ -109,31 +109,33 @@ async function sha256OfUrl(url, fetchImpl = fetch) {
   return sha256OfResponse(response);
 }
 
-export function prebuiltFrameworkReleaseArchiveUrl(version) {
+export function prebuiltFrameworkReleaseArchiveUrl(version, tagPrefix = 'v') {
   if (!semverPattern.test(version ?? '')) {
     throw new Error(`Invalid Framework version for release archive: ${String(version)}`);
   }
-  return `https://github.com/gaofeng21cn/one-person-lab/releases/download/framework-v${version}/one-person-lab-framework-${version}.tar.gz`;
+  return `https://github.com/gaofeng21cn/one-person-lab/releases/download/${tagPrefix}${version}/one-person-lab-framework-${version}.tar.gz`;
 }
 
 export async function resolveTransportArchive(metadata, fetchImpl = fetch) {
-  const prebuiltUrl = prebuiltFrameworkReleaseArchiveUrl(metadata.version);
-  const prebuiltResponse = await fetchImpl(prebuiltUrl);
-  if (prebuiltResponse.ok) {
-    const prebuiltSha256 = await sha256OfResponse(prebuiltResponse);
-    if (metadata.packageSha256 && prebuiltSha256 !== metadata.packageSha256) {
-      throw new Error(
-        `Prebuilt Framework archive digest mismatch for ${prebuiltUrl}: expected ${metadata.packageSha256}, got ${prebuiltSha256}.`,
-      );
+  for (const tagPrefix of ['v', 'framework-v']) {
+    const prebuiltUrl = prebuiltFrameworkReleaseArchiveUrl(metadata.version, tagPrefix);
+    const prebuiltResponse = await fetchImpl(prebuiltUrl);
+    if (prebuiltResponse.ok) {
+      const prebuiltSha256 = await sha256OfResponse(prebuiltResponse);
+      if (metadata.packageSha256 && prebuiltSha256 !== metadata.packageSha256) {
+        throw new Error(
+          `Prebuilt Framework archive digest mismatch for ${prebuiltUrl}: expected ${metadata.packageSha256}, got ${prebuiltSha256}.`,
+        );
+      }
+      return {
+        archiveUrl: prebuiltUrl,
+        transportSha256: prebuiltSha256,
+        transportKind: 'prebuilt_framework_release_archive',
+      };
     }
-    return {
-      archiveUrl: prebuiltUrl,
-      transportSha256: prebuiltSha256,
-      transportKind: 'prebuilt_framework_release_archive',
-    };
-  }
-  if (prebuiltResponse.status !== 404) {
-    throw new Error(`Request failed (${prebuiltResponse.status}): ${prebuiltUrl}`);
+    if (prebuiltResponse.status !== 404) {
+      throw new Error(`Request failed (${prebuiltResponse.status}): ${prebuiltUrl}`);
+    }
   }
   const sourceSha256 = await sha256OfUrl(metadata.archiveUrl, fetchImpl);
   return {
@@ -145,7 +147,10 @@ export async function resolveTransportArchive(metadata, fetchImpl = fetch) {
 
 export function renderFormula(metadata) {
   // Homebrew infers the release version from a prebuilt URL, but not from a source commit SHA.
-  const versionStanza = metadata.archiveUrl === prebuiltFrameworkReleaseArchiveUrl(metadata.version)
+  const isPrebuiltReleaseUrl =
+    metadata.archiveUrl === prebuiltFrameworkReleaseArchiveUrl(metadata.version, 'v')
+    || metadata.archiveUrl === prebuiltFrameworkReleaseArchiveUrl(metadata.version, 'framework-v');
+  const versionStanza = isPrebuiltReleaseUrl
     ? ''
     : `\n  version "${metadata.version}"`;
   return `class Opl < Formula

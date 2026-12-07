@@ -207,8 +207,13 @@ assert.doesNotMatch(renderedFormula, /system .*"opl", "install"/);
   const prebuiltBytes = Buffer.from('prebuilt-framework-tarball');
   const prebuiltSha = crypto.createHash('sha256').update(prebuiltBytes).digest('hex');
   const prebuiltUrl = prebuiltFrameworkReleaseArchiveUrl('0.2.1');
+  const legacyPrebuiltUrl = prebuiltFrameworkReleaseArchiveUrl('0.2.1', 'framework-v');
   assert.equal(
     prebuiltUrl,
+    'https://github.com/gaofeng21cn/one-person-lab/releases/download/v0.2.1/one-person-lab-framework-0.2.1.tar.gz',
+  );
+  assert.equal(
+    legacyPrebuiltUrl,
     'https://github.com/gaofeng21cn/one-person-lab/releases/download/framework-v0.2.1/one-person-lab-framework-0.2.1.tar.gz',
   );
   const resolvedPrebuilt = await resolveTransportArchive(
@@ -227,6 +232,23 @@ assert.doesNotMatch(renderedFormula, /system .*"opl", "install"/);
   assert.ok(renderedPrebuilt.includes(`url "${prebuiltUrl}"`));
   assert.doesNotMatch(renderedPrebuilt, /^  version /m);
 
+  const resolvedLegacy = await resolveTransportArchive(
+    { ...formulaMetadata, packageSha256: prebuiltSha },
+    async (url) => {
+      if (url === prebuiltUrl) return new Response('missing', { status: 404 });
+      assert.equal(url, legacyPrebuiltUrl);
+      return new Response(prebuiltBytes, { status: 200 });
+    },
+  );
+  assert.deepEqual(resolvedLegacy, {
+    archiveUrl: legacyPrebuiltUrl,
+    transportSha256: prebuiltSha,
+    transportKind: 'prebuilt_framework_release_archive',
+  });
+  const renderedLegacy = renderFormula({ ...formulaMetadata, ...resolvedLegacy });
+  assert.ok(renderedLegacy.includes(`url "${legacyPrebuiltUrl}"`));
+  assert.doesNotMatch(renderedLegacy, /^  version /m);
+
   await assert.rejects(
     () =>
       resolveTransportArchive(
@@ -243,11 +265,11 @@ assert.doesNotMatch(renderedFormula, /system .*"opl", "install"/);
     formulaMetadata,
     async (url) => {
       seenUrls.push(url);
-      if (url === prebuiltUrl) return new Response('missing', { status: 404 });
+      if (url === prebuiltUrl || url === legacyPrebuiltUrl) return new Response('missing', { status: 404 });
       return new Response(sourceBytes, { status: 200 });
     },
   );
-  assert.deepEqual(seenUrls, [prebuiltUrl, formulaMetadata.archiveUrl]);
+  assert.deepEqual(seenUrls, [prebuiltUrl, legacyPrebuiltUrl, formulaMetadata.archiveUrl]);
   assert.deepEqual(resolvedFallback, {
     archiveUrl: formulaMetadata.archiveUrl,
     transportSha256: sourceSha,
