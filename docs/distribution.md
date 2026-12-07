@@ -22,12 +22,16 @@ exists, but only one compatible carrier may be active. Homebrew does not version
 or mutate Package payloads carried inside Full; installed Package lifecycle remains
 Framework-owned.
 
-The six independent utility Casks are `opl-gateway-companion`,
-`opl-fleet-agent`, `opl-fleet-host`, `opl-netfleet`, `opl-fleet-link`, and
+The three independent utility Casks are `opl-fleet-bridge`, `opl-netfleet`, and
 `photo-steward`. Each owner publishes its signed, notarized DMG, checksum,
 version, and metadata; the Tap verifies those exact bytes. OPL NetFleet is
 Apple-silicon-only and tracks the `macos-stable` appcast. None of these Casks
 depends on Formula `opl`.
+
+Homebrew resolves the retired Fleet components and their earlier tokens directly
+to `opl-fleet-bridge` through [`cask_renames.json`](../cask_renames.json).
+When a Standard or Full release bundles Fleet Bridge, the App configures it on
+first launch. The standalone Cask mirrors the separate Fleet Bridge DMG.
 
 The Tap does not publish Package-specific Formulae or Casks. Allowed product
 identities and dependencies are enforced by the actual distribution scripts,
@@ -41,11 +45,8 @@ casks, workflows, and boundary tests.
 | Standard cask | App protected Homebrew follower | Published Standard App artifact and exact Cask CAS |
 | Full cask | App protected `append_full` publisher | Qualified Full DMG and embedded Base bytes |
 | Nightly cask | App protected `release-nightly-followups.yml` | Eligible immutable App Nightly prerelease |
-| Fleet Agent cask | `sync-dmg-cask-release.yml` (`opl-fleet-agent`) | Exact Fleet Agent release |
-| OPL Gateway Companion cask | `sync-dmg-cask-release.yml` (`opl-gateway-companion`) | Exact OPL Gateway Companion release |
-| OPL Fleet Host cask | `sync-dmg-cask-release.yml` (`opl-fleet-host`) | Exact OPL Fleet Host release |
+| OPL Fleet Bridge cask | `sync-dmg-cask-release.yml` (`opl-fleet-bridge`) | Published Fleet Bridge DMG and its GitHub asset digest |
 | OPL NetFleet cask | `sync-dmg-cask-release.yml` (`opl-netfleet`) | `macos-stable` appcast version and exact versioned release |
-| OPL Fleet Link cask | `sync-dmg-cask-release.yml` (`opl-fleet-link`) | Exact OPL Fleet Link release |
 | Photo Steward cask | `sync-dmg-cask-release.yml` (`photo-steward`) | Exact Photo Steward release |
 
 Tap workflows serialize writes with `opl-homebrew-tap-write`. Framework Formula
@@ -69,7 +70,9 @@ manufacture assets to match a local naming convention. App release numbers use
 `YY.M.D`; Nightly uses `YY.M.D-nightly` with same-day `.r1` through `.r9`
 rebuilds. For OPL NetFleet, a sync without `--release-tag` reads the
 `macos-stable` appcast, resolves `sparkle:shortVersionString` to the versioned
-`vX.Y.Z` release, and verifies that release's DMG and checksum. CI run identity
+`vX.Y.Z` release, and verifies that release's DMG and checksum. For Fleet Bridge,
+the sync verifies the downloaded DMG against the SHA-256 in GitHub asset
+metadata. CI run identity
 belongs to release evidence.
 
 ## Validation And Failure Routing
@@ -89,8 +92,7 @@ installed App, successful publication, or current remote cask.
 
 Formula version, source head, or archive checksum failures route to Framework.
 App tag, asset, digest, promotion, and notarization failures route to App.
-Fleet Agent, OPL Gateway Companion, OPL Fleet Host, OPL NetFleet, OPL Fleet Link,
-and Photo Steward failures route to their respective release
+OPL Fleet Bridge, OPL NetFleet, and Photo Steward failures route to their respective release
 owners. Preserve that ownership when diagnosing transport failures; do not add
 Tap-local readiness or release-currentness state.
 

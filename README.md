@@ -43,29 +43,22 @@ reconcile contract; follow its setup or repair prompt when required.
 Independent utilities do not depend on the `opl` Formula:
 
 ```bash
-brew install --cask opl-fleet-agent
-open -a "OPL Fleet Agent"
-brew install --cask opl-gateway-companion
-open -a "OPL Gateway Companion"
-brew install --cask opl-fleet-host
-open -a "OPL Fleet Host"
+brew install --cask opl-fleet-bridge
+open -a "OPL Fleet Bridge"
 brew install --cask opl-netfleet
 open -a "OPL NetFleet"
-brew install --cask opl-fleet-link
-open -a "OPL Fleet Link"
 brew install --cask photo-steward
 open -a "Photo Steward"
 ```
 
-This tap currently offers Fleet Agent, Fleet Link, Fleet Host, and Gateway
-Companion under their individual Cask tokens. The standalone Fleet Bridge DMG
-is available from the [OPL Fleet Bridge releases](https://github.com/gaofeng21cn/opl-fleet-bridge/releases/latest).
+OPL Fleet Bridge requires macOS Sonoma or later. It brings local AI fuel, OPL
+Link, Gateway, and Fleet compute into one menu bar app. Homebrew resolves the
+former Fleet Agent, Fleet Host, Fleet Link, and Gateway Companion tokens and
+their older aliases directly to `opl-fleet-bridge`.
 
-OPL NetFleet requires Apple silicon. `opl-gemini-companion` migrates to
-`opl-fleet-host`, the former Gateway Companion tokens migrate to
-`opl-gateway-companion`, and `opl-link` migrates to `opl-fleet-link`. The `opl-fleet-link` Cask delivers the signed and notarized
-computer-side companion (`OPL Fleet Link.app`) pairing with `opl-link` on mobile
-and Web.
+When a One Person Lab release bundles Fleet Bridge, the App configures it on
+first launch. Use the standalone Cask for an independent installation.
+OPL NetFleet requires Apple silicon.
 
 ## Update
 

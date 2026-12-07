@@ -8,14 +8,11 @@ on:
       target:
         description: Target DMG Cask to sync
         required: true
-        default: opl-gateway-companion
+        default: opl-fleet-bridge
         type: choice
         options:
-          - opl-gateway-companion
-          - opl-fleet-agent
-          - opl-fleet-host
+          - opl-fleet-bridge
           - opl-netfleet
-          - opl-fleet-link
           - photo-steward
       release_tag:
         description: Optional exact release tag, for example v0.4.5 or v0.2.50
@@ -41,10 +38,10 @@ jobs:
         target: >-
           ${{ fromJSON(
             github.event_name == 'repository_dispatch'
-              && format('["{0}"]', github.event.client_payload.target || 'opl-gateway-companion')
+              && format('["{0}"]', github.event.client_payload.target || 'opl-fleet-bridge')
               || (github.event_name == 'workflow_dispatch'
-                && format('["{0}"]', inputs.target || 'opl-gateway-companion')
-                || '["opl-gateway-companion", "opl-fleet-agent", "opl-fleet-host", "opl-netfleet", "opl-fleet-link", "photo-steward"]')
+                && format('["{0}"]', inputs.target || 'opl-fleet-bridge')
+                || '["opl-fleet-bridge", "opl-netfleet", "photo-steward"]')
           ) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

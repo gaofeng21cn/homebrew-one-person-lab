@@ -20,87 +20,57 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const digest = (content) => createHash('sha256').update(content).digest('hex');
 
 const renames = JSON.parse(fs.readFileSync(path.join(root, 'cask_renames.json'), 'utf8'));
-assert.equal(renames['opl-codex-model-manager'], 'opl-gateway-companion');
-assert.equal(renames['opl-codex-models'], 'opl-gateway-companion');
-assert.equal(renames['opl-gemini-companion'], 'opl-fleet-host');
-assert.ok(fs.existsSync(path.join(root, 'Casks/opl-gateway-companion.rb')));
+for (const retired of [
+  'opl-codex-model-manager',
+  'opl-codex-models',
+  'opl-fleet-agent',
+  'opl-fleet-host',
+  'opl-fleet-link',
+  'opl-gateway-companion',
+  'opl-gemini-companion',
+  'opl-link',
+]) {
+  assert.equal(renames[retired], 'opl-fleet-bridge', `${retired} migrates directly to OPL Fleet Bridge`);
+}
+assert.ok(fs.existsSync(path.join(root, 'Casks/opl-fleet-bridge.rb')));
 assert.ok(!fs.existsSync(path.join(root, 'Casks/opl-codex-models.rb')));
 assert.ok(!fs.existsSync(path.join(root, 'Casks/opl-codex-model-manager.rb')));
 assert.ok(!fs.existsSync(path.join(root, 'Casks/opl-gemini-companion.rb')));
 assert.deepEqual(
   Object.keys(TARGETS),
   [
-    'opl-gateway-companion',
-    'opl-fleet-agent',
-    'opl-fleet-host',
+    'opl-fleet-bridge',
     'opl-netfleet',
-    'opl-fleet-link',
     'photo-steward',
   ],
 );
 
-assert.deepEqual(parseArgs(['--target', 'opl-gateway-companion']), {
-  target: 'opl-gateway-companion',
+assert.deepEqual(parseArgs(['--target', 'opl-fleet-bridge']), {
+  target: 'opl-fleet-bridge',
   releaseTag: '',
-  caskPath: path.join('Casks', 'opl-gateway-companion.rb'),
+  caskPath: path.join('Casks', 'opl-fleet-bridge.rb'),
 });
 assert.deepEqual(
-  parseArgs(['--target', 'opl-fleet-agent', '--release-tag', 'v0.2.40', '--cask-path', '/tmp/custom.rb']),
-  {
-    target: 'opl-fleet-agent',
-    releaseTag: 'v0.2.40',
-    caskPath: '/tmp/custom.rb',
-  },
+  parseArgs(['--target', 'opl-fleet-bridge', '--release-tag', 'v1.0.1', '--cask-path', '/tmp/custom.rb']),
+  { target: 'opl-fleet-bridge', releaseTag: 'v1.0.1', caskPath: '/tmp/custom.rb' },
 );
-assert.deepEqual(parseArgs(['--target', 'opl-fleet-host']), {
-  target: 'opl-fleet-host',
-  releaseTag: '',
-  caskPath: path.join('Casks', 'opl-fleet-host.rb'),
-});
 assert.throws(() => parseArgs([]), /--target is required/);
 assert.throws(() => parseArgs(['--target', 'unknown']), /Unknown target/);
-assert.throws(() => parseArgs(['--target', 'opl-gateway-companion', '--wat', '1']), /Unknown option/);
+assert.throws(() => parseArgs(['--target', 'opl-fleet-bridge', '--wat', '1']), /Unknown option/);
 
 const targetCases = [
   {
-    target: 'opl-gateway-companion',
-    sampleVersion: '0.2.0',
-    sampleChecksum: '9f0949228f4c9710bc9aab6e21f74deb6de9eea42f7f83238863e04f520c3926',
+    target: 'opl-fleet-bridge',
+    sampleVersion: '1.0.1',
+    sampleChecksum: 'f0a1d74fe0b20e77580ab923b6c1f18fb8ca3536e12ab6b69d9cdd20e1dc3574',
     wrongDmgName: 'Other.dmg',
     assertCask(content) {
       assert.match(content, /depends_on macos: :sonoma/);
       assert.match(content, /auto_updates true/);
       assert.match(content, /strategy :github_latest/);
-      assert.match(content, /app "OPL Gateway Companion\.app"/);
-      assert.match(content, /uninstall launchctl: "com\.onepersonlab\.codex-model-manager\.sync"/);
+      assert.match(content, /desc "Unified menu bar companion for local AI fuel, OPL Link, Gateway, and Fleet compute"/);
+      assert.match(content, /app "OPL Fleet Bridge\.app"/);
       assert.doesNotMatch(content, /depends_on formula:/);
-    },
-  },
-  {
-    target: 'opl-fleet-agent',
-    sampleVersion: '0.2.40',
-    sampleChecksum: '3c9206813e2776a8acbdb05e97c6eba04eaec11102bf99bdc77bcfc7b9890dbe',
-    wrongDmgName: 'Codex-TPS.dmg',
-    assertCask(content) {
-      assert.match(content, /depends_on macos: :ventura/);
-      assert.match(content, /auto_updates true/);
-      assert.match(content, /desc "Local menu bar monitor for Codex token throughput"/);
-      assert.match(content, /app "OPL Fleet Agent\.app"/);
-      assert.doesNotMatch(content, /Codex TPS|codex-tps|depends_on formula:/);
-    },
-  },
-  {
-    target: 'opl-fleet-host',
-    sampleVersion: '0.3.0',
-    sampleChecksum: '95ffa176f89f4e44a12827bb882ad5be5669714dbe13799a6f8aec06dd57975c',
-    wrongDmgName: 'Other.dmg',
-    assertCask(content) {
-      assert.match(content, /depends_on macos: :ventura/);
-      assert.match(content, /auto_updates true/);
-      assert.match(content, /strategy :github_latest/);
-      assert.match(content, /desc "Menu bar bridge for Gemini desktop control and local coding CLIs"/);
-      assert.match(content, /app "OPL Fleet Host\.app"/);
-      assert.doesNotMatch(content, /depends_on formula:|uninstall launchctl:/);
     },
   },
   {
@@ -112,25 +82,9 @@ const targetCases = [
       assert.match(content, /depends_on arch: :arm64/);
       assert.match(content, /depends_on macos: :ventura/);
       assert.match(content, /auto_updates true/);
-      assert.match(
-        content,
-        /url "https:\/\/github\.com\/gaofeng21cn\/opl-netfleet\/releases\/download\/macos-stable\/appcast\.xml"/,
-      );
+      assert.ok(content.includes('url "https://github.com/gaofeng21cn/opl-netfleet/releases/download/macos-stable/appcast.xml"'));
       assert.match(content, /strategy :sparkle, &:short_version/);
       assert.match(content, /app "OPL NetFleet\.app"/);
-      assert.doesNotMatch(content, /depends_on formula:/);
-    },
-  },
-  {
-    target: 'opl-fleet-link',
-    sampleVersion: '0.2.5',
-    sampleChecksum: '9c787237209238ef6646ddb2415c650bf949b7c4ee89bc1a1cee7ed4404ed553',
-    wrongDmgName: 'Other.dmg',
-    assertCask(content) {
-      assert.match(content, /depends_on macos: :ventura/);
-      assert.match(content, /auto_updates true/);
-      assert.match(content, /strategy :github_latest/);
-      assert.match(content, /app "OPL Fleet Link\.app"/);
       assert.doesNotMatch(content, /depends_on formula:/);
     },
   },
@@ -161,7 +115,7 @@ assert.throws(
   /shortVersionString/,
 );
 assert.throws(
-  () => releaseTagFromAppcast(appcastFixture, 'opl-fleet-link'),
+  () => releaseTagFromAppcast(appcastFixture, 'opl-fleet-bridge'),
   /does not define an appcast release channel/,
 );
 
@@ -256,15 +210,12 @@ try {
       { name: 'OPL-NetFleet-macos-arm64.dmg.sha256', digest: `sha256:${netfleetChecksumHash}` },
     ],
   });
-  const gatewayChecksumBytes = Buffer.from(`${dmgHash}  OPL-Gateway-Companion.dmg\n`);
-  const gatewayChecksumHash = digest(gatewayChecksumBytes);
   const releaseJson = JSON.stringify({
-    tagName: 'v0.9.1',
+    tagName: 'v1.0.1',
     isDraft: false,
     isPrerelease: false,
     assets: [
-      { name: 'OPL-Gateway-Companion.dmg', digest: `sha256:${dmgHash}` },
-      { name: 'OPL-Gateway-Companion.dmg.sha256', digest: `sha256:${gatewayChecksumHash}` },
+      { name: 'OPL-Fleet-Bridge.dmg', digest: `sha256:${dmgHash}` },
     ],
   });
   const ghPath = path.join(binDir, 'gh');
@@ -303,8 +254,7 @@ if [ "$1" = "release" ] && [ "$2" = "download" ]; then
     printf '%s' '${dmgBytes.toString('utf8')}' > "$dest/OPL-NetFleet-macos-arm64.dmg"
     printf '%s' '${netfleetChecksumBytes.toString('utf8')}' > "$dest/OPL-NetFleet-macos-arm64.dmg.sha256"
   else
-    printf '%s' '${dmgBytes.toString('utf8')}' > "$dest/OPL-Gateway-Companion.dmg"
-    printf '%s' '${gatewayChecksumBytes.toString('utf8')}' > "$dest/OPL-Gateway-Companion.dmg.sha256"
+    printf '%s' '${dmgBytes.toString('utf8')}' > "$dest/OPL-Fleet-Bridge.dmg"
   fi
   exit 0
 fi
@@ -313,7 +263,7 @@ exit 99
 
   const cliOk = spawnSync(
     process.execPath,
-    [path.join(root, 'scripts/sync-dmg-cask.mjs'), '--target', 'opl-gateway-companion', '--release-tag', 'v0.9.1'],
+    [path.join(root, 'scripts/sync-dmg-cask.mjs'), '--target', 'opl-fleet-bridge', '--release-tag', 'v1.0.1'],
     {
       cwd: cliTmp,
       encoding: 'utf8',
@@ -322,8 +272,8 @@ exit 99
   );
   assert.equal(cliOk.status, 0, cliOk.stderr);
   assert.equal(
-    fs.readFileSync(path.join(cliTmp, 'Casks/opl-gateway-companion.rb'), 'utf8'),
-    renderCask({ target: 'opl-gateway-companion', version: '0.9.1', checksum: dmgHash }),
+    fs.readFileSync(path.join(cliTmp, 'Casks/opl-fleet-bridge.rb'), 'utf8'),
+    renderCask({ target: 'opl-fleet-bridge', version: '1.0.1', checksum: dmgHash }),
   );
 
   const netfleetCli = spawnSync(
@@ -357,17 +307,7 @@ exit 99
   assert.notEqual(cliBadArg.status, 0);
   assert.doesNotMatch(cliBadArg.stderr, /Route this failure/);
 
-  const cliUpstreamErr = spawnSync(
-    process.execPath,
-    [path.join(root, 'scripts/sync-dmg-cask.mjs'), '--target', 'opl-fleet-agent', '--release-tag', 'v0.1.0'],
-    {
-      cwd: cliTmp,
-      encoding: 'utf8',
-      env: { ...process.env, PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ''}` },
-    },
-  );
-  assert.notEqual(cliUpstreamErr.status, 0);
-  assert.match(cliUpstreamErr.stderr, /gaofeng21cn\/opl-fleet-agent/);
+
 } finally {
   fs.rmSync(cliTmp, { recursive: true, force: true });
 }
