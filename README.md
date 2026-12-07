@@ -6,11 +6,21 @@
   </picture>
 </p>
 
-# One Person Lab Homebrew Tap
+<p align="center"><strong>English</strong> | <a href="./README.zh-CN.md">中文</a></p>
+
+<h1 align="center">One Person Lab Homebrew Tap</h1>
 
 Install OPL Base, One Person Lab App, and the independent OPL utility Casks
 from their owner-published releases. This repository is a downstream index;
 [distribution architecture](docs/distribution.md) owns the maintainer boundary.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/homebrew-opl-overview-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/homebrew-opl-overview.png" />
+    <img src="assets/branding/homebrew-opl-overview.png" alt="One Person Lab Homebrew Tap distribution overview" width="100%" />
+  </picture>
+</p>
 
 ## Install
 
