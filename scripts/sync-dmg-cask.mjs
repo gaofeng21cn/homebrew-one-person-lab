@@ -12,69 +12,24 @@ const releaseTagPattern = /^v(?<version>\d+\.\d+\.\d+)$/;
 const digestPattern = /^sha256:(?<hash>[a-f0-9]{64})$/i;
 
 export const TARGETS = {
-  'opl-gateway-companion': {
-    token: 'opl-gateway-companion',
-    label: 'OPL Gateway Companion',
-    releaseRepo: 'gaofeng21cn/opl-gateway-companion',
-    dmgName: 'OPL-Gateway-Companion.dmg',
-    checksumName: 'OPL-Gateway-Companion.dmg.sha256',
-    defaultCaskPath: path.join('Casks', 'opl-gateway-companion.rb'),
-    tempPrefix: 'opl-gateway-companion-cask.',
-    name: 'OPL Gateway Companion',
-    desc: 'Manage API keys, model catalogs, and local AI agents',
-    homepage: 'https://github.com/gaofeng21cn/opl-gateway-companion',
+  'opl-fleet-bridge': {
+    token: 'opl-fleet-bridge',
+    label: 'OPL Fleet Bridge',
+    releaseRepo: 'gaofeng21cn/opl-fleet-bridge',
+    dmgName: 'OPL-Fleet-Bridge.dmg',
+    defaultCaskPath: path.join('Casks', 'opl-fleet-bridge.rb'),
+    tempPrefix: 'opl-fleet-bridge-cask.',
+    name: 'OPL Fleet Bridge',
+    desc: 'Unified menu bar companion for local AI fuel, OPL Link, Gateway, and Fleet compute',
+    homepage: 'https://github.com/gaofeng21cn/opl-fleet-bridge',
     hasLivecheck: true,
     autoUpdates: true,
     macos: ':sonoma',
     boundaryComments: [
-      '  # release_truth_authority: opl-gateway-companion_release',
-      '  # downstream_mirror_only: true',
-      '  # user_model_data_preserved_on_uninstall: true',
-    ],
-    app: 'OPL Gateway Companion.app',
-    uninstall: '  uninstall launchctl: "com.onepersonlab.codex-model-manager.sync"',
-  },
-  'opl-fleet-agent': {
-    token: 'opl-fleet-agent',
-    label: 'Fleet Agent',
-    releaseRepo: 'gaofeng21cn/opl-fleet-agent',
-    dmgName: 'OPL-Fleet-Agent.dmg',
-    checksumName: 'OPL-Fleet-Agent.dmg.sha256',
-    defaultCaskPath: path.join('Casks', 'opl-fleet-agent.rb'),
-    tempPrefix: 'opl-fleet-agent-cask.',
-    name: 'OPL Fleet Agent',
-    desc: 'Local menu bar monitor for Codex token throughput',
-    homepage: 'https://github.com/gaofeng21cn/opl-fleet-agent',
-    hasLivecheck: true,
-    autoUpdates: true,
-    macos: ':ventura',
-    boundaryComments: [
-      '  # release_truth_authority: opl-fleet-agent_release',
-      '  # downstream_mirror_only: true',
-      '  # retired_install_aliases_allowed: false',
-    ],
-    app: 'OPL Fleet Agent.app',
-    uninstall: '',
-  },
-  'opl-fleet-host': {
-    token: 'opl-fleet-host',
-    label: 'OPL Fleet Host',
-    releaseRepo: 'gaofeng21cn/opl-fleet-host',
-    dmgName: 'OPL-Fleet-Host.dmg',
-    checksumName: 'OPL-Fleet-Host.dmg.sha256',
-    defaultCaskPath: path.join('Casks', 'opl-fleet-host.rb'),
-    tempPrefix: 'opl-fleet-host-cask.',
-    name: 'OPL Fleet Host',
-    desc: 'Menu bar bridge for Gemini desktop control and local coding CLIs',
-    homepage: 'https://github.com/gaofeng21cn/opl-fleet-host',
-    hasLivecheck: true,
-    autoUpdates: true,
-    macos: ':ventura',
-    boundaryComments: [
-      '  # release_truth_authority: opl-fleet-host_release',
+      '  # release_truth_authority: opl-fleet-bridge_release',
       '  # downstream_mirror_only: true',
     ],
-    app: 'OPL Fleet Host.app',
+    app: 'OPL Fleet Bridge.app',
     uninstall: '',
   },
   'opl-netfleet': {
@@ -101,27 +56,6 @@ export const TARGETS = {
       '  # downstream_mirror_only: true',
     ],
     app: 'OPL NetFleet.app',
-    uninstall: '',
-  },
-  'opl-fleet-link': {
-    token: 'opl-fleet-link',
-    label: 'OPL Fleet Link',
-    releaseRepo: 'gaofeng21cn/opl-fleet-link',
-    dmgName: 'OPL-Fleet-Link.dmg',
-    checksumName: 'OPL-Fleet-Link.dmg.sha256',
-    defaultCaskPath: path.join('Casks', 'opl-fleet-link.rb'),
-    tempPrefix: 'opl-fleet-link-cask.',
-    name: 'OPL Fleet Link',
-    desc: 'Menu bar companion for mobile encrypted access to local AI sessions',
-    homepage: 'https://github.com/gaofeng21cn/opl-fleet-link',
-    hasLivecheck: true,
-    autoUpdates: true,
-    macos: ':ventura',
-    boundaryComments: [
-      '  # release_truth_authority: opl-fleet-link_release',
-      '  # downstream_mirror_only: true',
-    ],
-    app: 'OPL Fleet Link.app',
     uninstall: '',
   },
   'photo-steward': {
@@ -254,14 +188,15 @@ export function verifyDownloadedAssets({ target, release, dmgBytes, checksumByte
   const { dmgName, checksumName } = getTargetConfig(target);
   const assets = Array.isArray(release.assets) ? release.assets : [];
   const dmgAsset = assetByName(assets, dmgName);
-  const checksumAsset = assetByName(assets, checksumName);
   const actualDmgDigest = sha256(dmgBytes);
-  const actualChecksumDigest = sha256(checksumBytes);
-  const publishedChecksum = checksumFromFile(checksumBytes.toString('utf8'), target);
-
   if (actualDmgDigest !== assetDigest(dmgAsset)) {
     throw new Error(`${dmgName} bytes do not match the GitHub asset digest.`);
   }
+  if (!checksumName) return actualDmgDigest;
+
+  const checksumAsset = assetByName(assets, checksumName);
+  const actualChecksumDigest = sha256(checksumBytes);
+  const publishedChecksum = checksumFromFile(checksumBytes.toString('utf8'), target);
   if (actualChecksumDigest !== assetDigest(checksumAsset)) {
     throw new Error(`${checksumName} bytes do not match the GitHub asset digest.`);
   }
@@ -339,7 +274,7 @@ export function writeAtomically(targetPath, content) {
   }
 }
 
-function downloadReleaseAssets(config, tag, destination) {
+function downloadReleaseAssets(config, tag, destination, assetNames) {
   execFileSync('gh', [
     'release',
     'download',
@@ -348,24 +283,7 @@ function downloadReleaseAssets(config, tag, destination) {
     config.releaseRepo,
     '--dir',
     destination,
-    '--pattern',
-    config.dmgName,
-    '--pattern',
-    config.checksumName,
-  ], { stdio: 'inherit' });
-}
-
-function downloadReleaseAsset(config, tag, assetName, destination) {
-  execFileSync('gh', [
-    'release',
-    'download',
-    tag,
-    '--repo',
-    config.releaseRepo,
-    '--dir',
-    destination,
-    '--pattern',
-    assetName,
+    ...assetNames.flatMap((name) => ['--pattern', name]),
   ], { stdio: 'inherit' });
 }
 
@@ -377,7 +295,7 @@ export function main(argv = process.argv.slice(2)) {
     try {
       let releaseTag = options.releaseTag;
       if (!releaseTag && config.appcastReleaseTag) {
-        downloadReleaseAsset(config, config.appcastReleaseTag, 'appcast.xml', temporaryDirectory);
+        downloadReleaseAssets(config, config.appcastReleaseTag, temporaryDirectory, ['appcast.xml']);
         releaseTag = releaseTagFromAppcast(
           fs.readFileSync(path.join(temporaryDirectory, 'appcast.xml'), 'utf8'),
           options.target,
@@ -388,12 +306,16 @@ export function main(argv = process.argv.slice(2)) {
       viewArgs.push('--repo', config.releaseRepo, '--json', 'tagName,isDraft,isPrerelease,assets');
       const release = ghJson(viewArgs);
       const { tag, version } = validateRelease(release, releaseTag, options.target);
-      downloadReleaseAssets(config, tag, temporaryDirectory);
+      const assetsToDownload = [config.dmgName];
+      if (config.checksumName) assetsToDownload.push(config.checksumName);
+      downloadReleaseAssets(config, tag, temporaryDirectory, assetsToDownload);
       const checksum = verifyDownloadedAssets({
         target: options.target,
         release,
         dmgBytes: fs.readFileSync(path.join(temporaryDirectory, config.dmgName)),
-        checksumBytes: fs.readFileSync(path.join(temporaryDirectory, config.checksumName)),
+        checksumBytes: config.checksumName
+          ? fs.readFileSync(path.join(temporaryDirectory, config.checksumName))
+          : undefined,
       });
       writeAtomically(options.caskPath, renderCask({ target: options.target, version, checksum }));
       console.log(JSON.stringify({
