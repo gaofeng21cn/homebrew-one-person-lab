@@ -20,7 +20,7 @@ export const TARGETS = {
     defaultCaskPath: path.join('Casks', 'opl-fleet-bridge.rb'),
     tempPrefix: 'opl-fleet-bridge-cask.',
     name: 'OPL Fleet Bridge',
-    desc: 'Unified menu bar companion for local AI fuel, OPL Link, Gateway, and Fleet compute',
+    desc: 'Unified menu bar companion for AI fuel, OPL Link, Gateway & Fleet compute',
     homepage: 'https://github.com/gaofeng21cn/opl-fleet-bridge',
     hasLivecheck: true,
     autoUpdates: true,
