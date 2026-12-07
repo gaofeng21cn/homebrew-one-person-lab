@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/homebrew-opl-logo-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="assets/branding/homebrew-opl-logo.png" />
-    <img src="assets/branding/homebrew-opl-logo.png" alt="One Person Lab Homebrew Tap logo" width="132" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/homebrew-opl-logo-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/homebrew-opl-logo.webp" />
+    <img src="assets/branding/homebrew-opl-logo.webp" alt="One Person Lab Homebrew Tap logo" width="132" decoding="async" />
   </picture>
 </p>
 
@@ -16,9 +16,9 @@ from their owner-published releases. This repository is a downstream index;
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/homebrew-opl-overview-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="assets/branding/homebrew-opl-overview.png" />
-    <img src="assets/branding/homebrew-opl-overview.png" alt="One Person Lab Homebrew Tap distribution overview" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/homebrew-opl-overview-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/homebrew-opl-overview.webp" />
+    <img src="assets/branding/homebrew-opl-overview.webp" alt="One Person Lab Homebrew Tap distribution overview" width="100%" decoding="async" loading="lazy" />
   </picture>
 </p>
 
