@@ -1,6 +1,6 @@
 cask "opl-netfleet" do
-  version "0.9.70"
-  sha256 "2e9a7f4726480b282b4da9745910d001317676acc856f7d5f40f1361a366f79a"
+  version "0.9.75"
+  sha256 "d923be4287dc9690d2fd8da83aedcabeba68c1a54fc19080d7ca5507af7f46ae"
 
   url "https://github.com/gaofeng21cn/opl-netfleet/releases/download/v#{version}/OPL-NetFleet-macos-arm64.dmg"
   name "OPL NetFleet"
