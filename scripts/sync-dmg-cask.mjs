@@ -100,28 +100,84 @@ export function parseArgs(argv = process.argv.slice(2)) {
       target: { type: 'string' },
       'release-tag': { type: 'string' },
       'cask-path': { type: 'string' },
+      'detect-outdated': { type: 'boolean', default: false },
     },
     allowPositionals: false,
     strict: true,
   });
 
+  const detectOutdated = Boolean(values['detect-outdated']);
   const target = values.target;
-  if (!target || target.startsWith('--')) {
+  if (!detectOutdated && (!target || target.startsWith('--'))) {
     throw new Error(`--target is required and must be one of: ${Object.keys(TARGETS).join(', ')}.`);
   }
-  const config = getTargetConfig(target);
+  if (target && target.startsWith('--')) {
+    throw new Error(`--target is required and must be one of: ${Object.keys(TARGETS).join(', ')}.`);
+  }
+  const config = target ? getTargetConfig(target) : null;
 
   const releaseTag = values['release-tag'] ?? '';
   if (values['release-tag'] !== undefined && (!releaseTag || releaseTag.startsWith('--'))) {
     throw new Error('--release-tag requires a value.');
   }
 
-  const caskPath = values['cask-path'] ?? config.defaultCaskPath;
+  const caskPath = values['cask-path'] ?? config?.defaultCaskPath ?? '';
   if (values['cask-path'] !== undefined && (!caskPath || caskPath.startsWith('--'))) {
     throw new Error('--cask-path requires a value.');
   }
 
-  return { target, releaseTag, caskPath };
+  return { detectOutdated, target: target ?? '', releaseTag, caskPath };
+}
+
+export function readCurrentCaskVersion(caskPath) {
+  if (!fs.existsSync(caskPath)) return '';
+  const content = fs.readFileSync(caskPath, 'utf8');
+  return content.match(/^\s*version\s+"([^"]+)"$/m)?.[1] ?? '';
+}
+
+export function detectOutdatedTargets({ targets = Object.keys(TARGETS), cwd = process.cwd() } = {}) {
+  const outdated = [];
+  const checked = [];
+  const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'opl-cask-detect.'));
+  try {
+    for (const target of targets) {
+      const config = getTargetConfig(target);
+      const currentVersion = readCurrentCaskVersion(path.resolve(cwd, config.defaultCaskPath));
+      try {
+        let remoteVersion = '';
+        if (config.appcastReleaseTag) {
+          const targetDir = path.join(temporaryDirectory, target);
+          fs.mkdirSync(targetDir, { recursive: true });
+          downloadReleaseAssets(config, config.appcastReleaseTag, targetDir, ['appcast.xml']);
+          const tag = releaseTagFromAppcast(
+            fs.readFileSync(path.join(targetDir, 'appcast.xml'), 'utf8'),
+            target,
+          );
+          remoteVersion = tag.replace(/^v/, '');
+        } else {
+          const release = ghJson([
+            'release',
+            'view',
+            '--repo',
+            config.releaseRepo,
+            '--json',
+            'tagName,isDraft,isPrerelease',
+          ]);
+          remoteVersion = validateRelease(release, '', target).version;
+        }
+        const isOutdated = remoteVersion !== currentVersion;
+        if (isOutdated) outdated.push(target);
+        checked.push({ target, currentVersion, remoteVersion, outdated: isOutdated });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.error(`Warning: failed to inspect ${target} (${config.releaseRepo}): ${message}`);
+        checked.push({ target, currentVersion, remoteVersion: '', outdated: false, error: message });
+      }
+    }
+  } finally {
+    fs.rmSync(temporaryDirectory, { recursive: true, force: true });
+  }
+  return { status: 'detected', outdated, checked };
 }
 
 function ghJson(args) {
@@ -289,6 +345,12 @@ function downloadReleaseAssets(config, tag, destination, assetNames) {
 
 export function main(argv = process.argv.slice(2)) {
   const options = parseArgs(argv);
+  if (options.detectOutdated) {
+    const targets = options.target ? [options.target] : Object.keys(TARGETS);
+    const result = detectOutdatedTargets({ targets });
+    console.log(JSON.stringify(result, null, 2));
+    return;
+  }
   const config = getTargetConfig(options.target);
   try {
     const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), config.tempPrefix));

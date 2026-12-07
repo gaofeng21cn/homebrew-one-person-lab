@@ -8,7 +8,9 @@ import { fileURLToPath } from 'node:url';
 import {
   TARGETS,
   checksumFromFile,
+  detectOutdatedTargets,
   parseArgs,
+  readCurrentCaskVersion,
   releaseTagFromAppcast,
   renderCask,
   validateRelease,
@@ -46,14 +48,22 @@ assert.deepEqual(
 );
 
 assert.deepEqual(parseArgs(['--target', 'opl-fleet-bridge']), {
+  detectOutdated: false,
   target: 'opl-fleet-bridge',
   releaseTag: '',
   caskPath: path.join('Casks', 'opl-fleet-bridge.rb'),
 });
 assert.deepEqual(
   parseArgs(['--target', 'opl-fleet-bridge', '--release-tag', 'v1.0.1', '--cask-path', '/tmp/custom.rb']),
-  { target: 'opl-fleet-bridge', releaseTag: 'v1.0.1', caskPath: '/tmp/custom.rb' },
+  { detectOutdated: false, target: 'opl-fleet-bridge', releaseTag: 'v1.0.1', caskPath: '/tmp/custom.rb' },
 );
+assert.deepEqual(parseArgs(['--detect-outdated']), {
+  detectOutdated: true,
+  target: '',
+  releaseTag: '',
+  caskPath: '',
+});
+assert.equal(readCurrentCaskVersion(path.join(root, 'Casks', 'missing.rb')), '');
 assert.throws(() => parseArgs([]), /--target is required/);
 assert.throws(() => parseArgs(['--target', 'unknown']), /Unknown target/);
 assert.throws(() => parseArgs(['--target', 'opl-fleet-bridge', '--wat', '1']), /Unknown option/);
@@ -307,6 +317,58 @@ exit 99
   assert.notEqual(cliBadArg.status, 0);
   assert.doesNotMatch(cliBadArg.stderr, /Route this failure/);
 
+  fs.mkdirSync(path.join(cliTmp, 'Casks'), { recursive: true });
+  fs.writeFileSync(
+    path.join(cliTmp, 'Casks/opl-fleet-bridge.rb'),
+    renderCask({ target: 'opl-fleet-bridge', version: '1.0.0', checksum: dmgHash }),
+  );
+  fs.writeFileSync(
+    path.join(cliTmp, 'Casks/opl-netfleet.rb'),
+    renderCask({ target: 'opl-netfleet', version: '0.9.70', checksum: dmgHash }),
+  );
+  fs.writeFileSync(
+    path.join(cliTmp, 'Casks/photo-steward.rb'),
+    renderCask({ target: 'photo-steward', version: '0.4.20', checksum: dmgHash }),
+  );
+  const photoReleaseJson = JSON.stringify({
+    tagName: 'v0.4.20',
+    isDraft: false,
+    isPrerelease: false,
+  });
+  fs.writeFileSync(ghPath, `#!/usr/bin/env bash
+set -euo pipefail
+if [ "$1" = "release" ] && [ "$2" = "view" ]; then
+  if [ "\${4:-}" = "gaofeng21cn/photo-steward" ]; then
+    printf '%s' '${photoReleaseJson}'
+  elif [ "\${3:-}" = "v0.9.70" ]; then
+    printf '%s' '${netfleetReleaseJson}'
+  else
+    printf '%s' '${releaseJson}'
+  fi
+  exit 0
+fi
+if [ "$1" = "release" ] && [ "$2" = "download" ]; then
+  dest=""
+  while [ "$#" -gt 0 ]; do
+    if [ "$1" = "--dir" ]; then dest="$2"; shift 2; continue; fi
+    shift
+  done
+  printf '%s' '${appcastFixture}' > "$dest/appcast.xml"
+  exit 0
+fi
+exit 99
+`, { mode: 0o755 });
+  const detectCli = spawnSync(
+    process.execPath,
+    [path.join(root, 'scripts/sync-dmg-cask.mjs'), '--detect-outdated'],
+    {
+      cwd: cliTmp,
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ''}` },
+    },
+  );
+  assert.equal(detectCli.status, 0, detectCli.stderr);
+  assert.deepEqual(JSON.parse(detectCli.stdout).outdated, ['opl-fleet-bridge']);
 
 } finally {
   fs.rmSync(cliTmp, { recursive: true, force: true });

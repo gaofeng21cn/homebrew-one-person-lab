@@ -6,11 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Target DMG Cask to sync
+        description: Target DMG Cask to sync (auto detects outdated Casks only)
         required: true
-        default: opl-fleet-bridge
+        default: auto
         type: choice
         options:
+          - auto
           - opl-fleet-bridge
           - opl-netfleet
           - photo-steward
@@ -19,30 +20,60 @@ on:
         required: false
         type: string
   schedule:
-    - cron: '17 0 * * *'
+    - cron: '*/30 * * * *'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: opl-homebrew-tap-write
   cancel-in-progress: false
 
 jobs:
+  detect:
+    name: Detect outdated DMG Casks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      targets: ${{ steps.resolve.outputs.targets }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Resolve Cask targets requiring sync
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_TARGET: ${{ github.event_name == 'repository_dispatch' && (github.event.client_payload.target || 'opl-fleet-bridge') || inputs.target }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "repository_dispatch" ] || { [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$DISPATCH_TARGET" != "auto" ]; }; then
+            targets="$(node -e "import('./scripts/sync-dmg-cask.mjs').then(({ getTargetConfig }) => { const t = process.env.DISPATCH_TARGET; getTargetConfig(t); console.log(JSON.stringify([t])); })")"
+            printf 'targets=%s\n' "$targets" >> "$GITHUB_OUTPUT"
+            printf 'Explicit Cask sync target: `%s`\n' "$targets" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          report="$(node scripts/sync-dmg-cask.mjs --detect-outdated)"
+          targets="$(printf '%s' "$report" | jq -c '.outdated')"
+          printf 'targets=%s\n' "$targets" >> "$GITHUB_OUTPUT"
+          {
+            echo "### DMG Cask Version Check"
+            echo ""
+            printf '%s\n' "$report" | jq -r '.checked[] | "- `\(.target)`: current=`\(.currentVersion)` remote=`\(.remoteVersion // "error")` outdated=\(.outdated)"'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   sync:
+    needs: detect
+    if: ${{ needs.detect.outputs.targets != '[]' }}
     runs-on: macos-latest
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       max-parallel: 1
       matrix:
-        target: >-
-          ${{ fromJSON(
-            github.event_name == 'repository_dispatch'
-              && format('["{0}"]', github.event.client_payload.target || 'opl-fleet-bridge')
-              || (github.event_name == 'workflow_dispatch'
-                && format('["{0}"]', inputs.target || 'opl-fleet-bridge')
-                || '["opl-fleet-bridge", "opl-netfleet", "photo-steward"]')
-          ) }}
+        target: ${{ fromJSON(needs.detect.outputs.targets) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
