@@ -1,8 +1,8 @@
 cask "one-person-lab" do
-  version "1.0.0"
-  sha256 "b1abad7a7aa16966b4aa5918dd4090790cfffab63db0fe0217f24014f4244789"
+  version "1.0.1"
+  sha256 "921a43293a51b33ecbe4826100da79ba32960cfbc379796206869842511bde15"
 
-  url "https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v#{version}/One-Person-Lab-#{version}-mac-arm64.dmg"
+  url "https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v1.0.1/One-Person-Lab-1.0.1-mac-arm64.dmg"
   name "One Person Lab"
   desc "AI-first desktop research and agent orchestration app"
   homepage "https://github.com/gaofeng21cn/one-person-lab-app"
@@ -20,11 +20,11 @@ cask "one-person-lab" do
   # OPL_HOMEBREW_BOUNDARY_START
   # channel: stable
   # package_kind: app_standard
-  # version: 1.0.0
-  # display_version: 1.0.0
-  # updater_version: 1.0.0
-  # manifest: https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v1.0.0/opl-app-component-manifest.json
-  # checksum: sha256:b1abad7a7aa16966b4aa5918dd4090790cfffab63db0fe0217f24014f4244789
+  # version: 1.0.1
+  # display_version: 1.0.1
+  # updater_version: 1.0.1
+  # manifest: https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v1.0.1/opl-app-component-manifest.json
+  # checksum: sha256:921a43293a51b33ecbe4826100da79ba32960cfbc379796206869842511bde15
   # downstream_mirror_only: true
   # release_truth_authority: app_release
   # failure_feedback_owner: app_release_operator
