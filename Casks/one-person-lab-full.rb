@@ -1,8 +1,8 @@
 cask "one-person-lab-full" do
-  version "1.0.0"
-  sha256 "6cf398a2342eae5a8fa950f7643d32cbfa0bfd4057fe8c5eb7a0346da954a272"
+  version "1.0.1"
+  sha256 "2cd4f0ac48ef814747c4a90decd49b331d5dc1e5165a48583b8f0289f5b55844"
 
-  url "https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v#{version}/One-Person-Lab-Full-#{version}-mac-arm64.dmg"
+  url "https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v1.0.1/One-Person-Lab-Full-1.0.1-mac-arm64.dmg"
   name "One Person Lab Full"
   desc "Complete first-install package for One Person Lab"
   homepage "https://github.com/gaofeng21cn/one-person-lab-app"
@@ -18,11 +18,11 @@ cask "one-person-lab-full" do
   # OPL_HOMEBREW_BOUNDARY_START
   # channel: stable
   # package_kind: app_full_first_install
-  # version: 1.0.0
-  # display_version: 1.0.0
-  # updater_version: 1.0.0
-  # manifest: https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v1.0.0/opl-release-manifest.json
-  # checksum: sha256:6cf398a2342eae5a8fa950f7643d32cbfa0bfd4057fe8c5eb7a0346da954a272
+  # version: 1.0.1
+  # display_version: 1.0.1
+  # updater_version: 1.0.1
+  # manifest: https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v1.0.1/opl-release-manifest.json
+  # checksum: sha256:2cd4f0ac48ef814747c4a90decd49b331d5dc1e5165a48583b8f0289f5b55844
   # downstream_mirror_only: true
   # release_truth_authority: app_release
   # failure_feedback_owner: app_release_operator
