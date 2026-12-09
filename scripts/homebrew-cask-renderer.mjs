@@ -16,6 +16,18 @@ export const CASK_CONFLICT_MAP = Object.freeze({
   'one-person-lab-full': ['one-person-lab', 'one-person-lab-nightly'],
 });
 
+export const APP_ZAP_TRASH_PATHS = Object.freeze([
+  '~/Library/Application Support/One Person Lab',
+  '~/Library/Application Support/OPL',
+  '~/Library/Caches/cn.onepersonlab.opl',
+  '~/Library/Caches/cn.onepersonlab.opl.ShipIt',
+  '~/Library/Caches/com.onepersonlab.opl',
+  '~/Library/Logs/One Person Lab',
+  '~/Library/Logs/OPL',
+  '~/Library/Preferences/cn.onepersonlab.opl.plist',
+  '~/Library/Saved Application State/cn.onepersonlab.opl.savedState',
+]);
+
 export function renderHomebrewVersion({ version, updaterVersion = version }) {
   const resolvedUpdater = updaterVersion || version;
   return resolvedUpdater === version ? resolvedUpdater : `${resolvedUpdater},${version}`;
@@ -170,6 +182,10 @@ export function renderAppHomebrewCask({
     `  ${boundary.split('\n').join('\n  ')}`,
     '',
     '  app "One Person Lab.app"',
+    '',
+    '  zap trash: [',
+    ...APP_ZAP_TRASH_PATHS.map((entry) => `    "${entry}",`),
+    '  ]',
     ...(fullFirstInstall
       ? [
           '',

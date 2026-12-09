@@ -19,4 +19,17 @@ cask "photo-steward" do
   # downstream_mirror_only: true
 
   app "Photo Steward.app"
+
+  zap trash: [
+    "~/Library/Application Support/OPL/config/photo-steward",
+    "~/Library/Application Support/OPL/data/photo-steward",
+    "~/Library/Application Support/OPL/state/photo-steward",
+    "~/Library/Application Support/Photo Steward",
+    "~/Library/Caches/com.onepersonlab.photo-steward",
+    "~/Library/Caches/com.photosteward.photo-center",
+    "~/Library/Logs/OPL/photo-steward",
+    "~/Library/Logs/Photo Steward",
+    "~/Library/Preferences/com.photosteward.photo-center.plist",
+    "~/Library/Saved Application State/com.photosteward.photo-center.savedState",
+  ]
 end

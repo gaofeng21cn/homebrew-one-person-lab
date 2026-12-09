@@ -2,7 +2,7 @@ cask "one-person-lab" do
   version "1.0.1"
   sha256 "921a43293a51b33ecbe4826100da79ba32960cfbc379796206869842511bde15"
 
-  url "https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v1.0.1/One-Person-Lab-1.0.1-mac-arm64.dmg"
+  url "https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v#{version}/One-Person-Lab-#{version}-mac-arm64.dmg"
   name "One Person Lab"
   desc "AI-first desktop research and agent orchestration app"
   homepage "https://github.com/gaofeng21cn/one-person-lab-app"
@@ -51,4 +51,16 @@ cask "one-person-lab" do
   # OPL_HOMEBREW_BOUNDARY_END
 
   app "One Person Lab.app"
+
+  zap trash: [
+    "~/Library/Application Support/One Person Lab",
+    "~/Library/Application Support/OPL",
+    "~/Library/Caches/cn.onepersonlab.opl",
+    "~/Library/Caches/cn.onepersonlab.opl.ShipIt",
+    "~/Library/Caches/com.onepersonlab.opl",
+    "~/Library/Logs/One Person Lab",
+    "~/Library/Logs/OPL",
+    "~/Library/Preferences/cn.onepersonlab.opl.plist",
+    "~/Library/Saved Application State/cn.onepersonlab.opl.savedState",
+  ]
 end

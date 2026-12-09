@@ -19,4 +19,20 @@ cask "opl-fleet-bridge" do
   # downstream_mirror_only: true
 
   app "OPL Fleet Bridge.app"
+
+  zap trash: [
+    "~/.local/state/opl-fleet",
+    "~/Library/Application Support/OPL Fleet Agent",
+    "~/Library/Application Support/OPL/config/opl-fleet-bridge",
+    "~/Library/Application Support/OPL/data/opl-fleet-bridge",
+    "~/Library/Application Support/OPL/state/opl-fleet-bridge",
+    "~/Library/Caches/com.onepersonlab.opl-fleet-bridge",
+    "~/Library/Caches/io.github.gaofeng21cn.opl-fleet-agent",
+    "~/Library/Caches/io.github.gaofeng21cn.opl-fleet-bridge",
+    "~/Library/Logs/OPL/opl-fleet-bridge",
+    "~/Library/Preferences/com.onepersonlab.codex-model-manager.plist",
+    "~/Library/Preferences/com.onepersonlab.link-host.plist",
+    "~/Library/Preferences/io.github.gaofeng21cn.opl-fleet-agent.plist",
+    "~/Library/Preferences/io.github.gaofeng21cn.opl-fleet-bridge.plist",
+  ]
 end

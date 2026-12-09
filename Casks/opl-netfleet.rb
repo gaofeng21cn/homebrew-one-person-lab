@@ -20,4 +20,18 @@ cask "opl-netfleet" do
   # downstream_mirror_only: true
 
   app "OPL NetFleet.app"
+
+  zap trash: [
+    "~/.cache/opl-netfleet",
+    "~/Library/Application Support/OPL NetFleet",
+    "~/Library/Application Support/OPL/config/opl-netfleet",
+    "~/Library/Application Support/OPL/data/opl-netfleet",
+    "~/Library/Application Support/OPL/state/opl-netfleet",
+    "~/Library/Caches/com.onepersonlab.netfleet",
+    "~/Library/Caches/com.onepersonlab.opl-netfleet",
+    "~/Library/Logs/OPL NetFleet",
+    "~/Library/Logs/OPL/opl-netfleet",
+    "~/Library/Preferences/com.onepersonlab.netfleet.plist",
+    "~/Library/Saved Application State/com.onepersonlab.netfleet.savedState",
+  ]
 end

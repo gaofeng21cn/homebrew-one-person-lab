@@ -80,6 +80,7 @@ const targetCases = [
       assert.match(content, /strategy :github_latest/);
       assert.match(content, /desc "Unified menu bar companion for AI fuel, OPL Link, Gateway & Fleet compute"/);
       assert.match(content, /app "OPL Fleet Bridge\.app"/);
+      assert.match(content, /zap trash: \[/);
       assert.doesNotMatch(content, /depends_on formula:/);
     },
   },
@@ -95,6 +96,7 @@ const targetCases = [
       assert.ok(content.includes('url "https://github.com/gaofeng21cn/opl-netfleet/releases/download/macos-stable/appcast.xml"'));
       assert.match(content, /strategy :sparkle, &:short_version/);
       assert.match(content, /app "OPL NetFleet\.app"/);
+      assert.match(content, /zap trash: \[/);
       assert.doesNotMatch(content, /depends_on formula:/);
     },
   },
@@ -108,6 +110,7 @@ const targetCases = [
       assert.match(content, /auto_updates true/);
       assert.match(content, /strategy :github_latest/);
       assert.match(content, /app "Photo Steward\.app"/);
+      assert.match(content, /zap trash: \[/);
       assert.doesNotMatch(content, /depends_on formula:/);
     },
   },

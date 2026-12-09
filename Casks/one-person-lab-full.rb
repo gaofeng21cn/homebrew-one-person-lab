@@ -2,7 +2,7 @@ cask "one-person-lab-full" do
   version "1.0.1"
   sha256 "2cd4f0ac48ef814747c4a90decd49b331d5dc1e5165a48583b8f0289f5b55844"
 
-  url "https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v1.0.1/One-Person-Lab-Full-1.0.1-mac-arm64.dmg"
+  url "https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v#{version}/One-Person-Lab-Full-#{version}-mac-arm64.dmg"
   name "One Person Lab Full"
   desc "Complete first-install package for One Person Lab"
   homepage "https://github.com/gaofeng21cn/one-person-lab-app"
@@ -49,6 +49,18 @@ cask "one-person-lab-full" do
   # OPL_HOMEBREW_BOUNDARY_END
 
   app "One Person Lab.app"
+
+  zap trash: [
+    "~/Library/Application Support/One Person Lab",
+    "~/Library/Application Support/OPL",
+    "~/Library/Caches/cn.onepersonlab.opl",
+    "~/Library/Caches/cn.onepersonlab.opl.ShipIt",
+    "~/Library/Caches/com.onepersonlab.opl",
+    "~/Library/Logs/One Person Lab",
+    "~/Library/Logs/OPL",
+    "~/Library/Preferences/cn.onepersonlab.opl.plist",
+    "~/Library/Saved Application State/cn.onepersonlab.opl.savedState",
+  ]
 
   caveats <<~EOS
     This cask installs the complete first-install package. After launch,

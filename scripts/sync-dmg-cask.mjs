@@ -31,6 +31,21 @@ export const TARGETS = {
     ],
     app: 'OPL Fleet Bridge.app',
     uninstall: '',
+    zapTrash: [
+      '~/.local/state/opl-fleet',
+      '~/Library/Application Support/OPL Fleet Agent',
+      '~/Library/Application Support/OPL/config/opl-fleet-bridge',
+      '~/Library/Application Support/OPL/data/opl-fleet-bridge',
+      '~/Library/Application Support/OPL/state/opl-fleet-bridge',
+      '~/Library/Caches/com.onepersonlab.opl-fleet-bridge',
+      '~/Library/Caches/io.github.gaofeng21cn.opl-fleet-agent',
+      '~/Library/Caches/io.github.gaofeng21cn.opl-fleet-bridge',
+      '~/Library/Logs/OPL/opl-fleet-bridge',
+      '~/Library/Preferences/com.onepersonlab.codex-model-manager.plist',
+      '~/Library/Preferences/com.onepersonlab.link-host.plist',
+      '~/Library/Preferences/io.github.gaofeng21cn.opl-fleet-agent.plist',
+      '~/Library/Preferences/io.github.gaofeng21cn.opl-fleet-bridge.plist',
+    ],
   },
   'opl-netfleet': {
     token: 'opl-netfleet',
@@ -57,6 +72,19 @@ export const TARGETS = {
     ],
     app: 'OPL NetFleet.app',
     uninstall: '',
+    zapTrash: [
+      '~/.cache/opl-netfleet',
+      '~/Library/Application Support/OPL NetFleet',
+      '~/Library/Application Support/OPL/config/opl-netfleet',
+      '~/Library/Application Support/OPL/data/opl-netfleet',
+      '~/Library/Application Support/OPL/state/opl-netfleet',
+      '~/Library/Caches/com.onepersonlab.netfleet',
+      '~/Library/Caches/com.onepersonlab.opl-netfleet',
+      '~/Library/Logs/OPL NetFleet',
+      '~/Library/Logs/OPL/opl-netfleet',
+      '~/Library/Preferences/com.onepersonlab.netfleet.plist',
+      '~/Library/Saved Application State/com.onepersonlab.netfleet.savedState',
+    ],
   },
   'photo-steward': {
     token: 'photo-steward',
@@ -78,6 +106,18 @@ export const TARGETS = {
     ],
     app: 'Photo Steward.app',
     uninstall: '',
+    zapTrash: [
+      '~/Library/Application Support/OPL/config/photo-steward',
+      '~/Library/Application Support/OPL/data/photo-steward',
+      '~/Library/Application Support/OPL/state/photo-steward',
+      '~/Library/Application Support/Photo Steward',
+      '~/Library/Caches/com.onepersonlab.photo-steward',
+      '~/Library/Caches/com.photosteward.photo-center',
+      '~/Library/Logs/OPL/photo-steward',
+      '~/Library/Logs/Photo Steward',
+      '~/Library/Preferences/com.photosteward.photo-center.plist',
+      '~/Library/Saved Application State/com.photosteward.photo-center.savedState',
+    ],
   },
 };
 
@@ -312,6 +352,15 @@ export function renderCask({ target, version, checksum }) {
 
   if (config.uninstall) {
     lines.push('', config.uninstall);
+  }
+
+  if (Array.isArray(config.zapTrash) && config.zapTrash.length > 0) {
+    lines.push(
+      '',
+      '  zap trash: [',
+      ...config.zapTrash.map((entry) => `    "${entry}",`),
+      '  ]',
+    );
   }
 
   lines.push('end', '');
