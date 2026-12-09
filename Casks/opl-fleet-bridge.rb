@@ -22,6 +22,7 @@ cask "opl-fleet-bridge" do
 
   zap trash: [
     "~/.local/state/opl-fleet",
+    "~/Library/Application Support/CodexModelManager",
     "~/Library/Application Support/OPL Fleet Agent",
     "~/Library/Application Support/OPL/config/opl-fleet-bridge",
     "~/Library/Application Support/OPL/data/opl-fleet-bridge",
@@ -29,6 +30,7 @@ cask "opl-fleet-bridge" do
     "~/Library/Caches/com.onepersonlab.opl-fleet-bridge",
     "~/Library/Caches/io.github.gaofeng21cn.opl-fleet-agent",
     "~/Library/Caches/io.github.gaofeng21cn.opl-fleet-bridge",
+    "~/Library/LaunchAgents/com.onepersonlab.codex-model-manager.sync.plist",
     "~/Library/Logs/OPL/opl-fleet-bridge",
     "~/Library/Preferences/com.onepersonlab.codex-model-manager.plist",
     "~/Library/Preferences/com.onepersonlab.link-host.plist",

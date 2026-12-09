@@ -30,10 +30,10 @@ for (const retired of [
   'opl-fleet-link',
   'opl-gateway-companion',
   'opl-gemini-companion',
-  'opl-link',
 ]) {
   assert.equal(renames[retired], 'opl-fleet-bridge', `${retired} migrates directly to OPL Fleet Bridge`);
 }
+assert.equal(renames['opl-link'], undefined, 'opl-link is an independent tri-platform product and must not alias to opl-fleet-bridge');
 assert.ok(fs.existsSync(path.join(root, 'Casks/opl-fleet-bridge.rb')));
 assert.ok(!fs.existsSync(path.join(root, 'Casks/opl-codex-models.rb')));
 assert.ok(!fs.existsSync(path.join(root, 'Casks/opl-codex-model-manager.rb')));

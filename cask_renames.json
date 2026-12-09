@@ -5,6 +5,5 @@
   "opl-fleet-host": "opl-fleet-bridge",
   "opl-fleet-link": "opl-fleet-bridge",
   "opl-gateway-companion": "opl-fleet-bridge",
-  "opl-gemini-companion": "opl-fleet-bridge",
-  "opl-link": "opl-fleet-bridge"
+  "opl-gemini-companion": "opl-fleet-bridge"
 }
