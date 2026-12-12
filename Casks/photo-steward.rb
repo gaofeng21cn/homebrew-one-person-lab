@@ -1,6 +1,6 @@
 cask "photo-steward" do
-  version "0.6.1"
-  sha256 "f7316d16e3fe196b0380444a66098ddc7b89de32d3fdf11820f07a44fe5e1697"
+  version "0.6.2"
+  sha256 "78cc9944dab0a7fdc7ee30c0379d742a27b5ea35c4c4b2153f3b66495829330e"
 
   url "https://github.com/gaofeng21cn/photo-steward/releases/download/v#{version}/Photo-Steward.dmg"
   name "Photo Steward"
