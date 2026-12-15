@@ -1,6 +1,6 @@
 cask "one-person-lab" do
-  version "1.0.4"
-  sha256 "f29ece528081df7a322663e11fec0d014b19c6ea90bf362382734039afdebded"
+  version "1.0.5"
+  sha256 "b1983f07563a53475e62ab72b25e0543db6f818edee03663d7422b46dfa85a48"
 
   url "https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v#{version}/One-Person-Lab-#{version}-mac-arm64.dmg"
   name "One Person Lab"
@@ -20,11 +20,11 @@ cask "one-person-lab" do
   # OPL_HOMEBREW_BOUNDARY_START
   # channel: stable
   # package_kind: app_standard
-  # version: 1.0.4
-  # display_version: 1.0.4
-  # updater_version: 1.0.4
-  # manifest: https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v1.0.4/opl-app-component-manifest.json
-  # checksum: sha256:f29ece528081df7a322663e11fec0d014b19c6ea90bf362382734039afdebded
+  # version: 1.0.5
+  # display_version: 1.0.5
+  # updater_version: 1.0.5
+  # manifest: https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v1.0.5/opl-app-component-manifest.json
+  # checksum: sha256:b1983f07563a53475e62ab72b25e0543db6f818edee03663d7422b46dfa85a48
   # downstream_mirror_only: true
   # release_truth_authority: app_release
   # failure_feedback_owner: app_release_operator
