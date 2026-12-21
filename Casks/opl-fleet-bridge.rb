@@ -31,6 +31,7 @@ cask "opl-fleet-bridge" do
     "~/Library/Caches/io.github.gaofeng21cn.opl-fleet-agent",
     "~/Library/Caches/io.github.gaofeng21cn.opl-fleet-bridge",
     "~/Library/LaunchAgents/com.onepersonlab.codex-model-manager.sync.plist",
+    "~/Library/LaunchAgents/io.github.gaofeng21cn.opl-fleet-bridge.guardian.plist",
     "~/Library/Logs/OPL/opl-fleet-bridge",
     "~/Library/Preferences/com.onepersonlab.codex-model-manager.plist",
     "~/Library/Preferences/com.onepersonlab.link-host.plist",
