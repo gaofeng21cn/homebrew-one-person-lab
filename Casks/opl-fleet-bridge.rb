@@ -1,6 +1,6 @@
 cask "opl-fleet-bridge" do
-  version "1.2.8"
-  sha256 "1df827d9b0798bd4e530a7446741b93b02430553f46e0ef71eacdf77602d9b31"
+  version "1.2.9"
+  sha256 "79a01e6d8f86f10cf65fa10e9fb1491fa73aa6820e21b3b9d2f4ba0114393937"
 
   url "https://github.com/gaofeng21cn/opl-fleet-bridge/releases/download/v#{version}/OPL-Fleet-Bridge.dmg"
   name "OPL Fleet Bridge"
@@ -31,7 +31,6 @@ cask "opl-fleet-bridge" do
     "~/Library/Caches/io.github.gaofeng21cn.opl-fleet-agent",
     "~/Library/Caches/io.github.gaofeng21cn.opl-fleet-bridge",
     "~/Library/LaunchAgents/com.onepersonlab.codex-model-manager.sync.plist",
-    "~/Library/LaunchAgents/io.github.gaofeng21cn.opl-fleet-bridge.guardian.plist",
     "~/Library/Logs/OPL/opl-fleet-bridge",
     "~/Library/Preferences/com.onepersonlab.codex-model-manager.plist",
     "~/Library/Preferences/com.onepersonlab.link-host.plist",
