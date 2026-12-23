@@ -1,19 +1,19 @@
 class Opl < Formula
   desc "Headless OPL Framework and CLI"
   homepage "https://github.com/gaofeng21cn/one-person-lab"
-  url "https://github.com/gaofeng21cn/one-person-lab/releases/download/v0.7.7/one-person-lab-framework-0.7.7.tar.gz"
-  sha256 "ffc13e3acd5279029ee8ee9b8c474fad9eaa64322e738c33ab60c901bd03dd32"
+  url "https://github.com/gaofeng21cn/one-person-lab/releases/download/v0.7.9/one-person-lab-framework-0.7.9.tar.gz"
+  sha256 "64705d4ea73377798dec34d8acb63173974d54a9ec62ac407c37e52602e8f7e0"
   license "Apache-2.0"
 
   depends_on "node@24"
 
   # OPL_HOMEBREW_FORMULA_BOUNDARY_START
   # release_truth_authority: opl_framework_package_manifest
-  # framework_source_head: 25e549a1756ad7a94bf066312a0c8b1097064793
-  # framework_artifact_ref: ghcr.io/gaofeng21cn/one-person-lab-framework:0.7.7
-  # framework_artifact_digest: sha256:6775e6cf0c71df007292ff8a4f6907d76d8191ed9661c9aa8500bd7dd02f2aea
-  # framework_package_archive_sha256: ffc13e3acd5279029ee8ee9b8c474fad9eaa64322e738c33ab60c901bd03dd32
-  # homebrew_transport_archive_sha256: ffc13e3acd5279029ee8ee9b8c474fad9eaa64322e738c33ab60c901bd03dd32
+  # framework_source_head: 780794e8dbf80d6526af81b90feff1c22d1b6f67
+  # framework_artifact_ref: ghcr.io/gaofeng21cn/one-person-lab-framework:0.7.9
+  # framework_artifact_digest: sha256:6c28d78f97b18895086343db8b1a2800012e726412f86330a6fd8065947283bd
+  # framework_package_archive_sha256: 64705d4ea73377798dec34d8acb63173974d54a9ec62ac407c37e52602e8f7e0
+  # homebrew_transport_archive_sha256: 64705d4ea73377798dec34d8acb63173974d54a9ec62ac407c37e52602e8f7e0
   # formula_identity: opl
   # internal_npm_package: opl-framework
   # internal_installation_implementation_only: true
