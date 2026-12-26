@@ -35,11 +35,13 @@ open -a "One Person Lab"
 | `one-person-lab` | 稳定版标准桌面应用，并自动依赖安装 `opl` Base Formula |
 | `one-person-lab-full` | 内置完整 Base 运行时的首装一体包（Full DMG），无需额外安装第二个 Formula |
 
-> **大包下载加速提示（`one-person-lab-full`，约 1 GB）**：Homebrew 默认使用单流 `curl` 拉取 GitHub Release，弱网下可能慢速或触发 `curl: (18) Transferred a partial file`。可直接前往 [medopl.com/#clients](https://medopl.com/#clients)（`dl.medopl.com` 香港边缘镜像，字节级 SHA-256 一致）下载，或先用 `aria2c` 多线程预拉取至 Homebrew 缓存后再执行安装（Homebrew 仍会强制校验 Cask SHA-256）：
+> **大包下载加速提示（`one-person-lab-full`，约 1 GB）**：Homebrew 默认使用单流 `curl` 拉取 GitHub Release，弱网下可能慢速或触发 `curl: (18) Transferred a partial file`。可直接前往 [medopl.com/#clients](https://medopl.com/#clients)（国内自动分流至 `dl.medopl.cn` 广州 200M 边缘镜像，海外走 `dl.medopl.com`，字节级 SHA-256 一致）下载，或先用 `aria2c` 多线程预拉取至 Homebrew 缓存后再执行安装（Homebrew 仍会强制校验 Cask SHA-256）：
 >
 > ```bash
 > CACHE="$(brew --cache --cask gaofeng21cn/one-person-lab/one-person-lab-full)"
-> URL="https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v<version>/One-Person-Lab-Full-<version>-mac-arm64.dmg"
+> # 国内直连可用：https://dl.medopl.cn/app-releases/v<version>/One-Person-Lab-Full-<version>-mac-arm64.dmg
+> # 海外或兜底可用：https://dl.medopl.com/app-releases/v<version>/One-Person-Lab-Full-<version>-mac-arm64.dmg
+> URL="https://dl.medopl.cn/app-releases/v<version>/One-Person-Lab-Full-<version>-mac-arm64.dmg"
 > aria2c -c -x 8 -s 8 -d "$(dirname "$CACHE")" -o "$(basename "$CACHE")" "$URL"
 > brew install --cask gaofeng21cn/one-person-lab/one-person-lab-full
 > ```

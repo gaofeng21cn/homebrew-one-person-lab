@@ -70,8 +70,8 @@ cask "one-person-lab-full" do
 
     If single-stream Homebrew downloads stall or drop (curl error 18),
     grab the identical SHA-256 DMG from https://medopl.com/#clients
-    (dl.medopl.com edge mirror) or pre-fetch into Homebrew cache with
-    aria2c -c -x 8 -s 8. See tap README for the copy-paste snippet:
+    (dl.medopl.cn in mainland China / dl.medopl.com globally) or pre-fetch
+    into Homebrew cache with aria2c -c -x 8 -s 8. See tap README:
       https://github.com/gaofeng21cn/homebrew-one-person-lab#readme
   EOS
 end
