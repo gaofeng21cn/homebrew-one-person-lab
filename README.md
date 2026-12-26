@@ -37,11 +37,13 @@ Choose one App variant:
 | `one-person-lab` | Stable Standard App plus the `opl` Base Formula |
 | `one-person-lab-full` | Explicit Stable first-install Full DMG with embedded Base; no second Formula |
 
-> **Large download tip (`one-person-lab-full`, ~1 GB)**: Homebrew's single-stream `curl` may stall or fail with `curl: (18) Transferred a partial file` on large GitHub Release assets. You can download the identical SHA-256 DMG from [medopl.com/#clients](https://medopl.com/#clients) (`dl.medopl.com` edge mirror), or pre-fetch it into Homebrew's cache with `aria2c` before installing (Homebrew still enforces the exact Cask SHA-256):
+> **Large download tip (`one-person-lab-full`, ~1 GB)**: Homebrew's single-stream `curl` may stall or fail with `curl: (18) Transferred a partial file` on large GitHub Release assets. You can download the identical SHA-256 DMG from [medopl.com/#clients](https://medopl.com/#clients) (automatically routed to `dl.medopl.cn` in mainland China and `dl.medopl.com` elsewhere), or pre-fetch it into Homebrew's cache with `aria2c` before installing (Homebrew still enforces the exact Cask SHA-256):
 >
 > ```bash
 > CACHE="$(brew --cache --cask gaofeng21cn/one-person-lab/one-person-lab-full)"
-> URL="https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v<version>/One-Person-Lab-Full-<version>-mac-arm64.dmg"
+> # Mainland China: https://dl.medopl.cn/app-releases/v<version>/One-Person-Lab-Full-<version>-mac-arm64.dmg
+> # Global / fallback: https://dl.medopl.com/app-releases/v<version>/One-Person-Lab-Full-<version>-mac-arm64.dmg
+> URL="https://dl.medopl.com/app-releases/v<version>/One-Person-Lab-Full-<version>-mac-arm64.dmg"
 > aria2c -c -x 8 -s 8 -d "$(dirname "$CACHE")" -o "$(basename "$CACHE")" "$URL"
 > brew install --cask gaofeng21cn/one-person-lab/one-person-lab-full
 > ```
