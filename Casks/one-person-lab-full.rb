@@ -1,6 +1,6 @@
 cask "one-person-lab-full" do
-  version "1.0.10"
-  sha256 "c35b256db56f5331748ea884a08076e517d15cc2b2373249b69399e7b36e67fc"
+  version "1.0.11"
+  sha256 "fd35fbdc6fc57c274bce808c078b4da1c9a53241742ddf63a6f84caa03f59502"
 
   url "https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v#{version}/One-Person-Lab-Full-#{version}-mac-arm64.dmg"
   name "One Person Lab Full"
@@ -18,11 +18,11 @@ cask "one-person-lab-full" do
   # OPL_HOMEBREW_BOUNDARY_START
   # channel: stable
   # package_kind: app_full_first_install
-  # version: 1.0.10
-  # display_version: 1.0.10
-  # updater_version: 1.0.10
-  # manifest: https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v1.0.10/opl-release-manifest.json
-  # checksum: sha256:c35b256db56f5331748ea884a08076e517d15cc2b2373249b69399e7b36e67fc
+  # version: 1.0.11
+  # display_version: 1.0.11
+  # updater_version: 1.0.11
+  # manifest: https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v1.0.11/opl-release-manifest.json
+  # checksum: sha256:fd35fbdc6fc57c274bce808c078b4da1c9a53241742ddf63a6f84caa03f59502
   # downstream_mirror_only: true
   # release_truth_authority: app_release
   # failure_feedback_owner: app_release_operator
@@ -70,8 +70,8 @@ cask "one-person-lab-full" do
 
     If single-stream Homebrew downloads stall or drop (curl error 18),
     grab the identical SHA-256 DMG from https://medopl.com/#clients
-    (dl.medopl.cn in mainland China / dl.medopl.com globally) or pre-fetch
-    into Homebrew cache with aria2c -c -x 8 -s 8. See tap README:
+    (dl.medopl.com edge mirror) or pre-fetch into Homebrew cache with
+    aria2c -c -x 8 -s 8. See tap README for the copy-paste snippet:
       https://github.com/gaofeng21cn/homebrew-one-person-lab#readme
   EOS
 end
