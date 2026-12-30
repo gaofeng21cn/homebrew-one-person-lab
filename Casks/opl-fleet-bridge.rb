@@ -1,6 +1,6 @@
 cask "opl-fleet-bridge" do
-  version "1.2.15"
-  sha256 "2a53445d40ca8e512242bdb2b90cfe040a62493ff67a02c08314a0130d1fe101"
+  version "1.2.16"
+  sha256 "2d4040299d566cf25d0ed8f80457d943ee7945688368d58f4e239b8953b0ddbf"
 
   url "https://github.com/gaofeng21cn/opl-fleet-bridge/releases/download/v#{version}/OPL-Fleet-Bridge.dmg"
   name "OPL Fleet Bridge"
