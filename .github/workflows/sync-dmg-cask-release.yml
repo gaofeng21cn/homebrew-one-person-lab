@@ -20,7 +20,7 @@ on:
         required: false
         type: string
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '17 */6 * * *'
 
 permissions:
   contents: read
@@ -32,7 +32,7 @@ concurrency:
 jobs:
   detect:
     name: Detect outdated DMG Casks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     outputs:
       targets: ${{ steps.resolve.outputs.targets }}
