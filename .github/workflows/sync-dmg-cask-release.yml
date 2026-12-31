@@ -67,6 +67,7 @@ jobs:
     needs: detect
     if: ${{ needs.detect.outputs.targets != '[]' }}
     runs-on: macos-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     strategy:
