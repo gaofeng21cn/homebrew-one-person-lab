@@ -9,7 +9,21 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs as parseNodeArgs } from 'node:util';
 
 const releaseTagPattern = /^v(?<version>\d+\.\d+\.\d+)$/;
+const semverPattern = /^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$/;
 const digestPattern = /^sha256:(?<hash>[a-f0-9]{64})$/i;
+
+export function compareSemver(left, right) {
+  const lm = String(left ?? '').trim().match(semverPattern);
+  const rm = String(right ?? '').trim().match(semverPattern);
+  if (!lm?.groups || !rm?.groups) {
+    throw new Error(`Invalid SemVer comparison input: ${String(left)} vs ${String(right)}.`);
+  }
+  for (const key of ['major', 'minor', 'patch']) {
+    const diff = Number(lm.groups[key]) - Number(rm.groups[key]);
+    if (diff !== 0) return diff > 0 ? 1 : -1;
+  }
+  return 0;
+}
 
 export const TARGETS = {
   'opl-fleet-bridge': {
@@ -143,12 +157,14 @@ export function parseArgs(argv = process.argv.slice(2)) {
       'release-tag': { type: 'string' },
       'cask-path': { type: 'string' },
       'detect-outdated': { type: 'boolean', default: false },
+      'allow-downgrade': { type: 'boolean', default: false },
     },
     allowPositionals: false,
     strict: true,
   });
 
   const detectOutdated = Boolean(values['detect-outdated']);
+  const allowDowngrade = Boolean(values['allow-downgrade']);
   const target = values.target;
   if (!detectOutdated && (!target || target.startsWith('--'))) {
     throw new Error(`--target is required and must be one of: ${Object.keys(TARGETS).join(', ')}.`);
@@ -168,7 +184,7 @@ export function parseArgs(argv = process.argv.slice(2)) {
     throw new Error('--cask-path requires a value.');
   }
 
-  return { detectOutdated, target: target ?? '', releaseTag, caskPath };
+  return { detectOutdated, allowDowngrade, target: target ?? '', releaseTag, caskPath };
 }
 
 export function readCurrentCaskVersion(caskPath) {
@@ -207,7 +223,7 @@ export function detectOutdatedTargets({ targets = Object.keys(TARGETS), cwd = pr
           ]);
           remoteVersion = validateRelease(release, '', target).version;
         }
-        const isOutdated = remoteVersion !== currentVersion;
+        const isOutdated = !currentVersion || compareSemver(remoteVersion, currentVersion) > 0;
         if (isOutdated) outdated.push(target);
         checked.push({ target, currentVersion, remoteVersion, outdated: isOutdated });
       } catch (error) {
@@ -419,6 +435,12 @@ export function main(argv = process.argv.slice(2)) {
       viewArgs.push('--repo', config.releaseRepo, '--json', 'tagName,isDraft,isPrerelease,assets');
       const release = ghJson(viewArgs);
       const { tag, version } = validateRelease(release, releaseTag, options.target);
+      const currentVersion = readCurrentCaskVersion(options.caskPath);
+      if (currentVersion && compareSemver(version, currentVersion) < 0 && !options.allowDowngrade) {
+        throw new Error(
+          `Refusing to downgrade ${options.target} from ${currentVersion} to ${version}. Pass --allow-downgrade only for an intentional rollback.`,
+        );
+      }
       const assetsToDownload = [config.dmgName];
       if (config.checksumName) assetsToDownload.push(config.checksumName);
       downloadReleaseAssets(config, tag, temporaryDirectory, assetsToDownload);

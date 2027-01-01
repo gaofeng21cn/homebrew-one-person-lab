@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import {
   TARGETS,
   checksumFromFile,
+  compareSemver,
   detectOutdatedTargets,
   parseArgs,
   readCurrentCaskVersion,
@@ -49,20 +50,25 @@ assert.deepEqual(
 
 assert.deepEqual(parseArgs(['--target', 'opl-fleet-bridge']), {
   detectOutdated: false,
+  allowDowngrade: false,
   target: 'opl-fleet-bridge',
   releaseTag: '',
   caskPath: path.join('Casks', 'opl-fleet-bridge.rb'),
 });
 assert.deepEqual(
   parseArgs(['--target', 'opl-fleet-bridge', '--release-tag', 'v1.0.1', '--cask-path', '/tmp/custom.rb']),
-  { detectOutdated: false, target: 'opl-fleet-bridge', releaseTag: 'v1.0.1', caskPath: '/tmp/custom.rb' },
+  { detectOutdated: false, allowDowngrade: false, target: 'opl-fleet-bridge', releaseTag: 'v1.0.1', caskPath: '/tmp/custom.rb' },
 );
 assert.deepEqual(parseArgs(['--detect-outdated']), {
   detectOutdated: true,
+  allowDowngrade: false,
   target: '',
   releaseTag: '',
   caskPath: '',
 });
+assert.equal(compareSemver('1.10.0', '1.9.9'), 1);
+assert.equal(compareSemver('0.9.69', '0.9.70'), -1);
+assert.equal(compareSemver('1.0.1', '1.0.1'), 0);
 assert.equal(readCurrentCaskVersion(path.join(root, 'Casks', 'missing.rb')), '');
 assert.throws(() => parseArgs([]), /--target is required/);
 assert.throws(() => parseArgs(['--target', 'unknown']), /Unknown target/);
@@ -372,6 +378,37 @@ exit 99
   );
   assert.equal(detectCli.status, 0, detectCli.stderr);
   assert.deepEqual(JSON.parse(detectCli.stdout).outdated, ['opl-fleet-bridge']);
+
+  // INV-S04-31: remote downgrade must NOT be flagged outdated and direct sync must refuse downgrade
+  fs.writeFileSync(
+    path.join(cliTmp, 'Casks/opl-fleet-bridge.rb'),
+    renderCask({ target: 'opl-fleet-bridge', version: '2.0.0', checksum: dmgHash }),
+  );
+  const detectDowngrade = spawnSync(
+    process.execPath,
+    [path.join(root, 'scripts/sync-dmg-cask.mjs'), '--detect-outdated'],
+    {
+      cwd: cliTmp,
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ''}` },
+    },
+  );
+  assert.equal(detectDowngrade.status, 0, detectDowngrade.stderr);
+  assert.deepEqual(JSON.parse(detectDowngrade.stdout).outdated, []);
+
+  const beforeDowngrade = fs.readFileSync(path.join(cliTmp, 'Casks/opl-fleet-bridge.rb'), 'utf8');
+  const blockedDowngrade = spawnSync(
+    process.execPath,
+    [path.join(root, 'scripts/sync-dmg-cask.mjs'), '--target', 'opl-fleet-bridge', '--release-tag', 'v1.0.1'],
+    {
+      cwd: cliTmp,
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ''}` },
+    },
+  );
+  assert.notEqual(blockedDowngrade.status, 0);
+  assert.match(blockedDowngrade.stderr, /Refusing to downgrade/);
+  assert.equal(fs.readFileSync(path.join(cliTmp, 'Casks/opl-fleet-bridge.rb'), 'utf8'), beforeDowngrade);
 
 } finally {
   fs.rmSync(cliTmp, { recursive: true, force: true });
