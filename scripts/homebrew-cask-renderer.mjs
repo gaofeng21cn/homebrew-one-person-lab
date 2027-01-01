@@ -108,6 +108,12 @@ export function renderHomebrewBoundaryBlock({
     '# must_not_define_release_currentness: true',
     '# must_not_write_user_codex_state: true',
     '# must_not_define_agent_semantics: true',
+    ...(normalizedChannel === 'nightly'
+      ? [
+          '# notarization_verified: false',
+          '# unnotarized_risk_warning: Nightly prerelease builds may bypass Apple notarization and attestation verification.',
+        ]
+      : []),
     '# OPL_HOMEBREW_BOUNDARY_END',
   ].join('\n');
 }
@@ -145,6 +151,12 @@ export function renderAppHomebrewCask({
     dependsOnOplFormula: includeFormula,
   });
   return [
+    ...(normalizedChannel === 'nightly'
+      ? [
+          '# WARNING: Nightly prerelease cask — Apple notarization and release attestation are NOT verified.',
+          '# Use at your own risk; prefer the stable one-person-lab cask for verified builds.',
+        ]
+      : []),
     `cask "${resolvedToken}" do`,
     `  version "${renderHomebrewVersion({ version, updaterVersion })}"`,
     `  sha256 "${checksumSha256}"`,

@@ -261,15 +261,37 @@ assert.doesNotMatch(renderedFormula, /system .*"opl", "install"/);
   const sourceBytes = Buffer.from('legacy-github-source-tarball');
   const sourceSha = crypto.createHash('sha256').update(sourceBytes).digest('hex');
   const seenUrls = [];
+  await assert.rejects(
+    () =>
+      resolveTransportArchive(
+        formulaMetadata,
+        async (url) => {
+          seenUrls.push(url);
+          if (url === prebuiltUrl || url === legacyPrebuiltUrl) return new Response('missing', { status: 404 });
+          return new Response(sourceBytes, { status: 200 });
+        },
+      ),
+    /org\.opencontainers\.image\.source\.archive\.sha256/,
+  );
+  assert.deepEqual(seenUrls, [prebuiltUrl, legacyPrebuiltUrl]);
+  await assert.rejects(
+    () =>
+      resolveTransportArchive(
+        { ...formulaMetadata, sourceArchiveSha256: 'f'.repeat(64) },
+        async (url) => {
+          if (url === prebuiltUrl || url === legacyPrebuiltUrl) return new Response('missing', { status: 404 });
+          return new Response(sourceBytes, { status: 200 });
+        },
+      ),
+    /Source archive digest mismatch/,
+  );
   const resolvedFallback = await resolveTransportArchive(
-    formulaMetadata,
+    { ...formulaMetadata, sourceArchiveSha256: sourceSha },
     async (url) => {
-      seenUrls.push(url);
       if (url === prebuiltUrl || url === legacyPrebuiltUrl) return new Response('missing', { status: 404 });
       return new Response(sourceBytes, { status: 200 });
     },
   );
-  assert.deepEqual(seenUrls, [prebuiltUrl, legacyPrebuiltUrl, formulaMetadata.archiveUrl]);
   assert.deepEqual(resolvedFallback, {
     archiveUrl: formulaMetadata.archiveUrl,
     transportSha256: sourceSha,
@@ -299,21 +321,44 @@ function writeMockGh(dir, {
   isPrerelease = false,
   assets = [],
   releases = [],
+  assetFiles = {},
 } = {}) {
   const bin = path.join(dir, 'bin');
   fs.mkdirSync(bin, { recursive: true });
+  const fixturesDir = path.join(dir, 'gh-fixtures');
+  fs.mkdirSync(fixturesDir, { recursive: true });
+  for (const [name, content] of Object.entries(assetFiles)) {
+    fs.writeFileSync(path.join(fixturesDir, name), typeof content === 'string' ? content : JSON.stringify(content));
+  }
   const gh = path.join(bin, 'gh');
   const payload = JSON.stringify({ tagName, isDraft, isPrerelease, assets });
   const releasesPayload = JSON.stringify(releases);
+  fs.writeFileSync(path.join(fixturesDir, '__release.json'), payload);
+  fs.writeFileSync(path.join(fixturesDir, '__releases.json'), releasesPayload);
   fs.writeFileSync(gh, `#!/usr/bin/env bash
 set -euo pipefail
 if [ "$1" = "release" ] && [ "$2" = "view" ]; then
-  printf '%s' '${payload}'
+  cat '${fixturesDir}/__release.json'
   exit 0
 fi
 if [ "$1" = "release" ] && [ "$2" = "list" ]; then
-  printf '%s' '${releasesPayload}'
+  cat '${fixturesDir}/__releases.json'
   exit 0
+fi
+if [ "$1" = "release" ] && [ "$2" = "download" ]; then
+  dest=""
+  pattern=""
+  while [ "$#" -gt 0 ]; do
+    if [ "$1" = "--dir" ]; then dest="$2"; shift 2; continue; fi
+    if [ "$1" = "--pattern" ]; then pattern="$2"; shift 2; continue; fi
+    shift
+  done
+  if [ -n "$pattern" ] && [ -f '${fixturesDir}/'"$pattern" ]; then
+    cp '${fixturesDir}/'"$pattern" "$dest/$pattern"
+    exit 0
+  fi
+  echo "missing fixture asset: $pattern" >&2
+  exit 1
 fi
 echo "unexpected gh args: $*" >&2
 exit 99
@@ -340,15 +385,40 @@ function assertRubySyntax(filePath) {
 const successTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'opl-homebrew-boundary-success-'));
 try {
   fs.mkdirSync(path.join(successTmp, 'Casks'));
+  const shaText = (txt) => `sha256:${crypto.createHash('sha256').update(txt).digest('hex')}`;
+  const notarizationText = JSON.stringify({
+    status: 'accepted',
+    version: '26.7.12',
+    dmg_sha256: `sha256:${'a'.repeat(64)}`,
+  });
+  const gatekeeperText = JSON.stringify({
+    notarization_receipt_sha256: shaText(notarizationText),
+  });
+  const fullManifestText = JSON.stringify({
+    schema: 'opl_public_release_manifest.v1',
+    status: 'passed',
+    version: '26.7.12',
+    assets: [
+      {
+        name: 'One-Person-Lab-Full-26.7.12-mac-arm64.dmg',
+        digest: `sha256:${'d'.repeat(64)}`,
+      },
+    ],
+  });
   const successBin = writeMockGh(successTmp, {
     assets: [
       { name: 'One-Person-Lab-26.7.12-mac-arm64.dmg', digest: 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' },
       { name: 'One-Person-Lab-Full-26.7.12-mac-arm64.dmg', digest: 'sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd' },
       { name: 'latest-arm64-mac.yml', digest: 'sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' },
-      { name: 'opl-release-manifest.json', digest: 'sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' },
-      { name: 'standard-gatekeeper-launch-policy.json', digest: 'sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc' },
-      { name: 'standard-apple-notarization-receipt.json', digest: 'sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff' },
+      { name: 'opl-release-manifest.json', digest: shaText(fullManifestText) },
+      { name: 'standard-gatekeeper-launch-policy.json', digest: shaText(gatekeeperText) },
+      { name: 'standard-apple-notarization-receipt.json', digest: shaText(notarizationText) },
     ],
+    assetFiles: {
+      'opl-release-manifest.json': fullManifestText,
+      'standard-gatekeeper-launch-policy.json': gatekeeperText,
+      'standard-apple-notarization-receipt.json': notarizationText,
+    },
   });
 
   const standardPath = path.join(successTmp, 'Casks/one-person-lab.rb');
@@ -408,18 +478,83 @@ try {
   assert.doesNotMatch(generatedFull, /releases\/latest/);
   assert.doesNotMatch(generatedFull, /depends_on formula: "opl"/);
 
+  const validAttestationText = JSON.stringify({
+    schema: 'opl_app_release_attestation.v1',
+    status: 'passed',
+    release: {
+      repository: 'gaofeng21cn/one-person-lab-app',
+      tag: 'v26.7.12',
+      version: '26.7.12',
+    },
+    publication_record: {
+      publication_intent: {
+        payload_assets: [
+          {
+            name: 'One-Person-Lab-26.7.12-mac-arm64.dmg',
+            size_bytes: 123,
+            digest: `sha256:${'a'.repeat(64)}`,
+          },
+        ],
+      },
+    },
+  });
   const unifiedTrustBin = writeMockGh(successTmp, {
     assets: [
       { name: 'One-Person-Lab-26.7.12-mac-arm64.dmg', digest: 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' },
       { name: 'latest-arm64-mac.yml', digest: 'sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' },
-      { name: 'opl-release-attestation.json', digest: 'sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc' },
+      { name: 'opl-release-attestation.json', digest: shaText(validAttestationText) },
     ],
+    assetFiles: { 'opl-release-attestation.json': validAttestationText },
   });
   assert.equal(
     runSyncCask(successTmp, unifiedTrustBin, ['--channel', 'stable', '--release-tag', 'v26.7.12']).status,
     0,
   );
 
+  // INV-S04-32: attestation with failed status or mismatched DMG digest must fail closed
+  const failedAttestationText = JSON.stringify({
+    ...JSON.parse(validAttestationText),
+    status: 'failed',
+  });
+  const failedAttBin = writeMockGh(successTmp, {
+    assets: [
+      { name: 'One-Person-Lab-26.7.12-mac-arm64.dmg', digest: 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' },
+      { name: 'latest-arm64-mac.yml', digest: 'sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' },
+      { name: 'opl-release-attestation.json', digest: shaText(failedAttestationText) },
+    ],
+    assetFiles: { 'opl-release-attestation.json': failedAttestationText },
+  });
+  const failedAttRes = runSyncCask(successTmp, failedAttBin, ['--channel', 'stable', '--release-tag', 'v26.7.12']);
+  assert.notEqual(failedAttRes.status, 0);
+  assert.match(failedAttRes.stderr, /status is not passed/i);
+
+  const mismatchedAttText = JSON.stringify({
+    ...JSON.parse(validAttestationText),
+    publication_record: {
+      publication_intent: {
+        payload_assets: [
+          {
+            name: 'One-Person-Lab-26.7.12-mac-arm64.dmg',
+            size_bytes: 123,
+            digest: `sha256:${'9'.repeat(64)}`,
+          },
+        ],
+      },
+    },
+  });
+  const mismatchedAttBin = writeMockGh(successTmp, {
+    assets: [
+      { name: 'One-Person-Lab-26.7.12-mac-arm64.dmg', digest: 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' },
+      { name: 'latest-arm64-mac.yml', digest: 'sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' },
+      { name: 'opl-release-attestation.json', digest: shaText(mismatchedAttText) },
+    ],
+    assetFiles: { 'opl-release-attestation.json': mismatchedAttText },
+  });
+  const mismatchedAttRes = runSyncCask(successTmp, mismatchedAttBin, ['--channel', 'stable', '--release-tag', 'v26.7.12']);
+  assert.notEqual(mismatchedAttRes.status, 0);
+  assert.match(mismatchedAttRes.stderr, /digest mismatch/i);
+
+  // INV-S10-11: legacy fallback standard-local-authorization-policy.json rejected unless explicit local-test flag
   const legacyTrustBin = writeMockGh(successTmp, {
     assets: [
       { name: 'One-Person-Lab-26.7.12-mac-arm64.dmg', digest: 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' },
@@ -427,8 +562,11 @@ try {
       { name: 'standard-local-authorization-policy.json', digest: 'sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc' },
     ],
   });
+  const legacyRejected = runSyncCask(successTmp, legacyTrustBin, ['--channel', 'stable', '--release-tag', 'v26.7.12']);
+  assert.notEqual(legacyRejected.status, 0);
+  assert.match(legacyRejected.stderr, /allow-unverified-local-test/);
   assert.equal(
-    runSyncCask(successTmp, legacyTrustBin, ['--channel', 'stable', '--release-tag', 'v26.7.12']).status,
+    runSyncCask(successTmp, legacyTrustBin, ['--channel', 'stable', '--release-tag', 'v26.7.12', '--allow-unverified-local-test']).status,
     0,
   );
 
@@ -471,6 +609,8 @@ try {
   assert.equal(nightlySuccess.status, 0, nightlySuccess.stderr);
   assertRubySyntax(nightlyFile);
   const generatedNightly = fs.readFileSync(nightlyFile, 'utf8');
+  assert.match(generatedNightly, /^# WARNING: Nightly prerelease cask/m);
+  assert.match(generatedNightly, /^\s*# notarization_verified: false$/m);
   assert.match(generatedNightly, /^cask "one-person-lab-nightly" do$/m);
   assert.match(generatedNightly, /^\s*version "26\.7\.12-nightly"$/m);
   assert.match(generatedNightly, /^\s*sha256 "a{64}"$/m);
@@ -576,6 +716,24 @@ try {
   const dmgDigest = 'b'.repeat(64);
   const manifestUrl = 'https://github.com/gaofeng21cn/one-person-lab-app/releases/download/v26.12.2/opl-app-component-manifest.json';
 
+  const directBypassRejected = spawnSync(
+    process.execPath,
+    [
+      path.join(root, 'scripts/sync-cask-from-release.mjs'),
+      '--channel', 'stable',
+      '--version', '26.12.2',
+      '--updater-version', '26.12.291',
+      '--checksum-sha256', `sha256:${dmgDigest}`,
+      '--manifest-url', manifestUrl,
+      '--tap-root', singlePointTmp,
+      '--with-opl-formula',
+      '--dry-run',
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.notEqual(directBypassRejected.status, 0);
+  assert.match(directBypassRejected.stderr, /allow-unverified-local-test/);
+
   const dryRun = spawnSync(
     process.execPath,
     [
@@ -587,6 +745,7 @@ try {
       '--manifest-url', manifestUrl,
       '--tap-root', singlePointTmp,
       '--with-opl-formula',
+      '--allow-unverified-local-test',
       '--dry-run',
     ],
     { encoding: 'utf8' },
@@ -610,6 +769,7 @@ try {
       '--manifest-url', manifestUrl,
       '--tap-root', singlePointTmp,
       '--with-opl-formula',
+      '--allow-unverified-local-test',
     ],
     { encoding: 'utf8' },
   );

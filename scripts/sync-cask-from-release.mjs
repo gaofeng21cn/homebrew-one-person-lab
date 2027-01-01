@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs as parseNodeArgs } from 'node:util';
@@ -49,6 +50,7 @@ function usage() {
     '  --cask-path <path>                Target Cask output path (must match channel filename)',
     '  --with-opl-formula                Add depends_on formula: "opl" (requires Formula/opl.rb)',
     '  --allow-missing-nightly           Exit 0 with no_op JSON when no Nightly prerelease exists',
+    '  --allow-unverified-local-test     Local test opt-in: allow direct metadata bypass or legacy policy fallback',
     '  --dry-run                         Validate and render without writing the Cask file',
     '  --help                            Show this usage message',
   ].join('\n');
@@ -73,6 +75,7 @@ export function parseArgs(argv) {
         'cask-path': { type: 'string' },
         'with-opl-formula': { type: 'boolean', default: false },
         'allow-missing-nightly': { type: 'boolean', default: false },
+        'allow-unverified-local-test': { type: 'boolean', default: false },
         'dry-run': { type: 'boolean', default: false },
         help: { type: 'boolean', default: false },
       },
@@ -113,6 +116,7 @@ export function parseArgs(argv) {
     caskPath: requireFlagValue('cask-path', values['cask-path']),
     dependsOnOplFormula: values['with-opl-formula'] === true,
     allowMissingNightly: values['allow-missing-nightly'] === true,
+    allowUnverifiedLocalTest: values['allow-unverified-local-test'] === true,
     dryRun: values['dry-run'] === true,
   };
 
@@ -238,22 +242,217 @@ function digestOf(asset) {
   return match.groups.hash.toLowerCase();
 }
 
-function requireStandardTrustAssets(assets, channel) {
+function normalizeSha256Hex(raw) {
+  const match = String(raw ?? '').trim().match(optionalPrefixSha256Pattern);
+  return match?.groups?.hash ? match.groups.hash.toLowerCase() : '';
+}
+
+function downloadAndVerifyJsonAsset({ appRepo, tag, asset, destDir }) {
+  execFileSync('gh', [
+    'release',
+    'download',
+    tag,
+    '--repo',
+    appRepo,
+    '--pattern',
+    asset.name,
+    '--dir',
+    destDir,
+    '--clobber',
+  ], { stdio: 'pipe' });
+  const filePath = path.join(destDir, asset.name);
+  const bytes = fs.readFileSync(filePath);
+  const actualSha = crypto.createHash('sha256').update(bytes).digest('hex');
+  if (asset.digest) {
+    const expectedSha = digestOf(asset);
+    if (actualSha !== expectedSha) {
+      throw new Error(`Release asset ${asset.name} bytes do not match its GitHub SHA-256 digest.`);
+    }
+  }
+  let json;
+  try {
+    json = JSON.parse(bytes.toString('utf8'));
+  } catch (error) {
+    throw new Error(`Release asset ${asset.name} is not valid JSON: ${error?.message ?? String(error)}`);
+  }
+  if (!json || typeof json !== 'object' || Array.isArray(json)) {
+    throw new Error(`Release asset ${asset.name} must contain a JSON object.`);
+  }
+  return { sha256: actualSha, data: json };
+}
+
+function manifestBindsDmg(manifest, dmgName, dmgDigest) {
+  const candidates = [];
+  if (Array.isArray(manifest.payload_assets)) candidates.push(...manifest.payload_assets);
+  if (Array.isArray(manifest.assets)) candidates.push(...manifest.assets);
+  if (Array.isArray(manifest.files)) candidates.push(...manifest.files);
+  for (const entry of candidates) {
+    if (entry?.name === dmgName) {
+      const d = normalizeSha256Hex(entry.digest || entry.sha256);
+      if (d) return d === dmgDigest;
+    }
+  }
+  for (const obj of [manifest.dmg, manifest.artifact, manifest.package, manifest.primary_asset]) {
+    if (obj && typeof obj === 'object' && (!obj.name || obj.name === dmgName)) {
+      const d = normalizeSha256Hex(obj.digest || obj.sha256);
+      if (d) return d === dmgDigest;
+    }
+  }
+  if (!manifest.name || manifest.name === dmgName) {
+    const d = normalizeSha256Hex(manifest.dmg_sha256 || manifest.artifact_sha256 || manifest.sha256 || manifest.digest);
+    if (d) return d === dmgDigest;
+  }
+  return false;
+}
+
+function requireStandardTrustAssets({
+  assets,
+  channel,
+  appRepo,
+  tag,
+  version,
+  dmgAsset,
+  dmgDigest,
+  allowUnverifiedLocalTest = false,
+}) {
   if (channel === 'nightly') return;
 
-  if (assets.some((candidate) => candidate?.name === 'opl-release-attestation.json')) return;
-
+  const attestationAsset = assets.find((candidate) => candidate?.name === 'opl-release-attestation.json');
   const gatekeeper = assets.find((candidate) => candidate?.name === 'standard-gatekeeper-launch-policy.json');
   const notarization = assets.find((candidate) => candidate?.name === 'standard-apple-notarization-receipt.json');
-  if (gatekeeper && notarization) return;
-  if (assets.some((candidate) => candidate?.name === 'standard-local-authorization-policy.json')) return;
+  const legacyPolicy = assets.find((candidate) => candidate?.name === 'standard-local-authorization-policy.json');
+
+  if (attestationAsset) {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'opl-cask-trust-'));
+    try {
+      const { data: att } = downloadAndVerifyJsonAsset({ appRepo, tag, asset: attestationAsset, destDir: tempDir });
+      if (att.schema !== 'opl_app_release_attestation.v1') {
+        throw new Error(`Invalid opl-release-attestation.json schema: ${String(att.schema ?? '')}.`);
+      }
+      if (att.status !== 'passed') {
+        throw new Error(`Release attestation status is not passed (got ${String(att.status ?? '')}).`);
+      }
+      if (att.release?.tag !== tag || att.release?.version !== version) {
+        throw new Error(
+          `Release attestation identity mismatch: expected (${tag}, ${version}), got (${String(att.release?.tag ?? '')}, ${String(att.release?.version ?? '')}).`,
+        );
+      }
+      if (att.release?.repository && att.release.repository !== appRepo) {
+        throw new Error(
+          `Release attestation repository mismatch: expected ${appRepo}, got ${String(att.release.repository)}.`,
+        );
+      }
+      const payloadAssets = att.publication_record?.publication_intent?.payload_assets;
+      if (!Array.isArray(payloadAssets)) {
+        throw new Error('Release attestation is missing publication_record.publication_intent.payload_assets.');
+      }
+      const sealedDmg = payloadAssets.find((item) => item?.name === dmgAsset.name);
+      if (sealedDmg) {
+        const sealedDigest = normalizeSha256Hex(sealedDmg.digest || sealedDmg.sha256);
+        if (sealedDigest !== dmgDigest) {
+          throw new Error(`Release attestation DMG digest mismatch for ${dmgAsset.name}.`);
+        }
+        return;
+      }
+      if (channel === 'full') {
+        const manifestAsset = assets.find((candidate) => candidate?.name === 'opl-release-manifest.json');
+        if (!manifestAsset) {
+          throw new Error('Full cask requires opl-release-manifest.json bound to the Full DMG digest.');
+        }
+        const { data: manifest } = downloadAndVerifyJsonAsset({ appRepo, tag, asset: manifestAsset, destDir: tempDir });
+        if (manifest.status !== undefined && manifest.status !== 'passed') {
+          throw new Error(`opl-release-manifest.json status is not passed (got ${String(manifest.status)}).`);
+        }
+        if (manifest.version !== undefined && manifest.version !== version) {
+          throw new Error(`opl-release-manifest.json version mismatch: expected ${version}, got ${String(manifest.version)}.`);
+        }
+        if (!manifestBindsDmg(manifest, dmgAsset.name, dmgDigest)) {
+          throw new Error(`opl-release-manifest.json does not bind ${dmgAsset.name} to digest sha256:${dmgDigest}.`);
+        }
+        return;
+      }
+      throw new Error(`Release attestation does not seal ${dmgAsset.name}.`);
+    } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  }
+
+  if (gatekeeper && notarization) {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'opl-cask-trust-'));
+    try {
+      const { sha256: receiptSha, data: receipt } = downloadAndVerifyJsonAsset({
+        appRepo,
+        tag,
+        asset: notarization,
+        destDir: tempDir,
+      });
+      const { data: policy } = downloadAndVerifyJsonAsset({
+        appRepo,
+        tag,
+        asset: gatekeeper,
+        destDir: tempDir,
+      });
+      const receiptStatus = receipt.status !== undefined ? String(receipt.status).toLowerCase() : '';
+      if (receiptStatus && !['passed', 'accepted', 'approved', 'verified'].includes(receiptStatus)) {
+        throw new Error(`Apple notarization receipt status is not accepted (got ${String(receipt.status)}).`);
+      }
+      if (receipt.version !== undefined && receipt.version !== version) {
+        throw new Error(`Apple notarization receipt version mismatch: expected ${version}, got ${String(receipt.version)}.`);
+      }
+      const boundDmgDigest = normalizeSha256Hex(
+        receipt.dmg_sha256 || receipt.artifact_sha256 || receipt.sha256 || receipt.digest,
+      );
+      if (boundDmgDigest) {
+        if (channel === 'full') {
+          const standardName = `One-Person-Lab-${version}-mac-arm64.dmg`;
+          const standardAsset = assets.find((candidate) => candidate?.name === standardName);
+          const allowedDigests = new Set([dmgDigest]);
+          if (standardAsset?.digest) {
+            allowedDigests.add(digestOf(standardAsset));
+          }
+          if (!allowedDigests.has(boundDmgDigest)) {
+            throw new Error(`Apple notarization receipt DMG digest mismatch for ${dmgAsset.name}.`);
+          }
+        } else if (boundDmgDigest !== dmgDigest) {
+          throw new Error(`Apple notarization receipt DMG digest mismatch for ${dmgAsset.name}.`);
+        }
+      }
+      if (channel === 'full') {
+        const manifestAsset = assets.find((candidate) => candidate?.name === 'opl-release-manifest.json');
+        if (!manifestAsset) {
+          throw new Error('Full cask requires opl-release-manifest.json bound to the Full DMG digest.');
+        }
+        const { data: manifest } = downloadAndVerifyJsonAsset({ appRepo, tag, asset: manifestAsset, destDir: tempDir });
+        if (manifest.status !== undefined && manifest.status !== 'passed') {
+          throw new Error(`opl-release-manifest.json status is not passed (got ${String(manifest.status)}).`);
+        }
+        if (manifest.version !== undefined && manifest.version !== version) {
+          throw new Error(`opl-release-manifest.json version mismatch: expected ${version}, got ${String(manifest.version)}.`);
+        }
+        if (!manifestBindsDmg(manifest, dmgAsset.name, dmgDigest)) {
+          throw new Error(`opl-release-manifest.json does not bind ${dmgAsset.name} to digest sha256:${dmgDigest}.`);
+        }
+      }
+      const boundReceiptSha = normalizeSha256Hex(policy.notarization_receipt_sha256);
+      if (boundReceiptSha && boundReceiptSha !== receiptSha) {
+        throw new Error('Gatekeeper launch policy notarization_receipt_sha256 mismatch.');
+      }
+      return;
+    } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  }
+
+  if (legacyPolicy && allowUnverifiedLocalTest) {
+    return;
+  }
 
   const missing = [
     gatekeeper ? null : 'standard-gatekeeper-launch-policy.json',
     notarization ? null : 'standard-apple-notarization-receipt.json',
   ].filter(Boolean);
   throw new Error(
-    `Missing release asset: opl-release-attestation.json; split trust assets ${missing.join(', ')} and legacy fallback standard-local-authorization-policy.json are also absent.`,
+    `Missing verified release trust assets: opl-release-attestation.json and split trust assets (${missing.join(', ')}) are absent; legacy fallback standard-local-authorization-policy.json requires --allow-unverified-local-test.`,
   );
 }
 
@@ -354,6 +553,11 @@ export function main(argv = process.argv.slice(2)) {
   const updaterVersion = options.updaterVersion || version;
   const usesCsvVersion = updaterVersion !== version;
   const directMetadataMode = Boolean(options.checksumSha256 && options.manifestUrl);
+  if (directMetadataMode && !options.allowUnverifiedLocalTest) {
+    throw new Error(
+      'Direct metadata bypass (--checksum-sha256 with --manifest-url) skips release attestation verification; pass --allow-unverified-local-test only for local testing.',
+    );
+  }
 
   let checksum = options.checksumSha256;
   let manifestUrl = options.manifestUrl;
@@ -387,10 +591,23 @@ export function main(argv = process.argv.slice(2)) {
     const dmgAsset = options.channel === 'full'
       ? assetByName(assets, expectedDmgName)
       : standardDmgAsset(assets, { channel: options.channel, version });
-    requireStandardTrustAssets(assets, options.channel);
+    const assetDmgDigest = digestOf(dmgAsset);
+    if (checksum && checksum !== assetDmgDigest) {
+      throw new Error(`--checksum-sha256 mismatch for ${dmgAsset.name}: expected ${assetDmgDigest}, got ${checksum}.`);
+    }
+    checksum = assetDmgDigest;
+    requireStandardTrustAssets({
+      assets,
+      channel: options.channel,
+      appRepo: options.appRepo,
+      tag,
+      version,
+      dmgAsset,
+      dmgDigest: checksum,
+      allowUnverifiedLocalTest: options.allowUnverifiedLocalTest,
+    });
 
     dmgAssetName = dmgAssetName || dmgAsset.name;
-    checksum = checksum || digestOf(dmgAsset);
     if (!manifestUrl) {
       const manifestAsset = assetByName(
         assets,

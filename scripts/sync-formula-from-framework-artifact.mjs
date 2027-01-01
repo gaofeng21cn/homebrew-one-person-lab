@@ -79,8 +79,18 @@ export function formulaMetadataFromArtifact(manifest, artifactRef, artifactDiges
     || !shaPattern.test(headSha ?? '') || layers.length !== 1 || !digestPattern.test(layers[0].digest ?? '')) {
     throw new Error('Invalid Framework artifact identity or source archive.');
   }
+  const rawSourceArchiveSha = manifest.annotations?.['org.opencontainers.image.source.archive.sha256'];
+  let sourceArchiveSha256 = '';
+  if (rawSourceArchiveSha !== undefined && rawSourceArchiveSha !== null && String(rawSourceArchiveSha).trim() !== '') {
+    const normalized = String(rawSourceArchiveSha).trim().toLowerCase().replace(/^sha256:/, '');
+    if (!sha256Pattern.test(normalized)) {
+      throw new Error('Invalid OCI annotation org.opencontainers.image.source.archive.sha256.');
+    }
+    sourceArchiveSha256 = normalized;
+  }
   return { formulaName, packageName: formulaName, version, headSha, packageSha256: layers[0].digest.slice(7),
-    artifactRef, artifactDigest, archiveUrl: `https://github.com/gaofeng21cn/one-person-lab/archive/${headSha}.tar.gz` };
+    artifactRef, artifactDigest, archiveUrl: `https://github.com/gaofeng21cn/one-person-lab/archive/${headSha}.tar.gz`,
+    ...(sourceArchiveSha256 ? { sourceArchiveSha256 } : {}) };
 }
 
 export async function readFrameworkArtifact(artifactRef) {
@@ -122,9 +132,9 @@ export async function resolveTransportArchive(metadata, fetchImpl = fetch) {
     const prebuiltResponse = await fetchImpl(prebuiltUrl);
     if (prebuiltResponse.ok) {
       const prebuiltSha256 = await sha256OfResponse(prebuiltResponse);
-      if (metadata.packageSha256 && prebuiltSha256 !== metadata.packageSha256) {
+      if (!metadata.packageSha256 || prebuiltSha256 !== metadata.packageSha256) {
         throw new Error(
-          `Prebuilt Framework archive digest mismatch for ${prebuiltUrl}: expected ${metadata.packageSha256}, got ${prebuiltSha256}.`,
+          `Prebuilt Framework archive digest mismatch for ${prebuiltUrl}: expected ${metadata.packageSha256 || '(missing)'}, got ${prebuiltSha256}.`,
         );
       }
       return {
@@ -137,7 +147,18 @@ export async function resolveTransportArchive(metadata, fetchImpl = fetch) {
       throw new Error(`Request failed (${prebuiltResponse.status}): ${prebuiltUrl}`);
     }
   }
+  const expectedSourceSha = String(metadata.sourceArchiveSha256 ?? '').trim().toLowerCase().replace(/^sha256:/, '');
+  if (!sha256Pattern.test(expectedSourceSha)) {
+    throw new Error(
+      `Prebuilt Framework release archive missing (404) for ${metadata.version} and OCI manifest lacks a bound org.opencontainers.image.source.archive.sha256 digest.`,
+    );
+  }
   const sourceSha256 = await sha256OfUrl(metadata.archiveUrl, fetchImpl);
+  if (sourceSha256 !== expectedSourceSha) {
+    throw new Error(
+      `Source archive digest mismatch for ${metadata.archiveUrl}: expected ${expectedSourceSha}, got ${sourceSha256}.`,
+    );
+  }
   return {
     archiveUrl: metadata.archiveUrl,
     transportSha256: sourceSha256,
